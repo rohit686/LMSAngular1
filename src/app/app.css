@@ -7,7 +7,10 @@
 .app-shell {
   position: relative;
   width: 100%;
+  height: 100vh;
+  height: 100dvh;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   padding-bottom: 78px;
   overflow: hidden;
@@ -108,6 +111,7 @@
 
 .dashboard {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 16px;
@@ -437,6 +441,7 @@
   .app-shell {
     display: grid;
     grid-template-columns: 280px 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 0;
     padding-bottom: 0;
     max-width: 1440px;
@@ -459,7 +464,8 @@
     position: static;
     transform: none;
     width: 100%;
-    height: 100vh;
+    height: 100%;
+    min-height: 0;
     overflow-y: auto;
     border-right: 1px solid #edf0f6;
   }
@@ -581,7 +587,7 @@
   }
 
   .global-bottom-nav {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
   }
 }
 
@@ -891,10 +897,12 @@
 @media (min-width: 600px) {
   .app-shell {
     width: min(calc(100% - 32px), 1500px);
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
     padding-bottom: 84px;
-    min-height: calc(100vh - 32px);
+    min-height: 0;
     margin: 16px auto;
-    overflow: visible;
+    overflow: hidden;
     border: 1px solid #e4e9f6;
     border-radius: 24px;
     box-shadow: 0 16px 48px rgb(45 64 112 / 10%);
