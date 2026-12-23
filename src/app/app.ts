@@ -41,8 +41,6 @@ type AppView =
   | 'contractors'
   | 'contractor-portal';
 
-type AppTheme = 'blue' | 'yellow';
-
 @Component({
   imports: [
     RouterOutlet,
@@ -63,9 +61,6 @@ type AppTheme = 'blue' | 'yellow';
     ContractorPortal,
     NotificationCenter,
   ],
-  host: {
-    '[attr.data-theme]': 'theme()',
-  },
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -80,7 +75,6 @@ export class App implements OnInit {
   protected readonly returnToComplaintsAfterCreate = signal(false);
   protected readonly menuOpen = signal(false);
   protected readonly moreOpen = signal(false);
-  protected readonly theme = signal<AppTheme>(this.readTheme());
   protected readonly showAllService = signal(false);
   protected readonly toast = signal('');
   protected readonly dashboardData = signal<DashboardSummary | null>(null);
@@ -223,6 +217,7 @@ export class App implements OnInit {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+    localStorage.removeItem('lms_color_theme');
     if (this.auth.isAuthenticated()) {
       this.navigate(this.authenticatedView());
       if (!this.isCustomer() && !this.isTechnician() && !this.isContractor()) this.loadDashboard();
@@ -255,19 +250,6 @@ export class App implements OnInit {
         this.navigate('amc-services-upcoming');
         break;
     }
-  }
-
-  protected setThemeFromEvent(event: Event): void {
-    this.setTheme((event.target as HTMLSelectElement).value);
-  }
-
-  protected setTheme(theme: string): void {
-    if (theme !== 'blue' && theme !== 'yellow') {
-      throw new Error(`Unsupported application theme: ${theme}`);
-    }
-
-    this.theme.set(theme);
-    localStorage.setItem('lms_color_theme', theme);
   }
 
   protected closeMenu(): void {
@@ -427,10 +409,6 @@ export class App implements OnInit {
     if (this.isContractor()) return 'contractor-portal';
     if (this.isTechnician()) return 'complaints';
     return 'dashboard';
-  }
-
-  private readTheme(): AppTheme {
-    return localStorage.getItem('lms_color_theme') === 'yellow' ? 'yellow' : 'blue';
   }
 
   private updateDashboardCall(updated: ServiceCall): void {

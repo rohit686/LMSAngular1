@@ -64,25 +64,16 @@ describe('App', () => {
     expect(localStorage.getItem('lms_access_token')).toBeNull();
   });
 
-  it('switches and remembers the application color theme', async () => {
+  it('uses the blue theme and clears a saved theme preference', async () => {
+    localStorage.setItem('lms_color_theme', 'yellow');
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    const themeSelect = compiled.querySelector<HTMLSelectElement>('#application-theme')!;
 
-    expect(themeSelect.value).toBe('blue');
-    themeSelect.value = 'yellow';
-    themeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-    fixture.detectChanges();
-
-    expect(compiled.getAttribute('data-theme')).toBe('yellow');
-    expect(localStorage.getItem('lms_color_theme')).toBe('yellow');
-
-    fixture.destroy();
-    const restoredFixture = TestBed.createComponent(App);
-    await restoredFixture.whenStable();
-
-    expect(restoredFixture.nativeElement.getAttribute('data-theme')).toBe('yellow');
+    expect(compiled.querySelector('.theme-control')).toBeNull();
+    expect(compiled.querySelector('#application-theme')).toBeNull();
+    expect(compiled.hasAttribute('data-theme')).toBe(false);
+    expect(localStorage.getItem('lms_color_theme')).toBeNull();
   });
 
   it('routes contractor accounts into the scoped contractor workspace', async () => {

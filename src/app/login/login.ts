@@ -1,8 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { AuthService } from '../auth.service';
-
-type LoginTheme = 'blue' | 'yellow';
 
 @Component({
   selector: 'app-login',
@@ -11,8 +9,6 @@ type LoginTheme = 'blue' | 'yellow';
 })
 export class Login {
   readonly authenticated = output<void>();
-  readonly theme = input<LoginTheme>('blue');
-  readonly themeChanged = output<LoginTheme>();
   private readonly auth = inject(AuthService);
   protected readonly email = signal('');
   protected readonly password = signal('');
@@ -32,15 +28,6 @@ export class Login {
       this.password.set(event.target.value);
       this.message.set('');
     }
-  }
-
-  protected setTheme(event: Event): void {
-    const theme = (event.target as HTMLSelectElement).value;
-    if (theme !== 'blue' && theme !== 'yellow') {
-      throw new Error(`Unsupported application theme: ${theme}`);
-    }
-
-    this.themeChanged.emit(theme);
   }
 
   protected signIn(event: SubmitEvent): void {

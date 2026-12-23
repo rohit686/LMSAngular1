@@ -54,19 +54,6 @@
       <button type="button" (click)="showPolicyMessage()">Terms &amp; Privacy</button>
     </footer>
 
-    <div class="login-theme-control">
-      <label for="application-theme">Color theme</label>
-      <select
-        id="application-theme"
-        aria-label="Application color theme"
-        [value]="theme()"
-        (change)="setTheme($event)"
-      >
-        <option value="blue">Blue &amp; violet</option>
-        <option value="yellow">Light yellow</option>
-      </select>
-    </div>
-
     <p class="login-message" role="status" aria-live="polite">{{ message() }}</p>
   </section>
 </main>

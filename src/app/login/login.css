@@ -220,36 +220,6 @@
   text-decoration: underline;
 }
 
-.login-theme-control {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 14px;
-  color: #52637d;
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.login-theme-control select {
-  min-height: 32px;
-  padding: 0 20px 0 8px;
-  border: 1px solid #dfe3e9;
-  border-radius: 8px;
-  color: #344158;
-  background: #fff;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.login-theme-control select:focus {
-  outline: none;
-  border-color: #284b91;
-  box-shadow: 0 0 0 3px rgba(40, 75, 145, 0.08);
-}
-
 .login-message {
   min-height: 20px;
   margin: 10px 0 0;

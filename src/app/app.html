@@ -1,22 +1,5 @@
-@if (auth.isAuthenticated() && view() !== 'login') {
-  <div class="theme-control">
-    <label for="application-theme">Theme</label>
-    <select
-      id="application-theme"
-      aria-label="Application color theme"
-      [value]="theme()"
-      (change)="setThemeFromEvent($event)"
-    >
-      <option value="blue">Blue &amp; violet</option>
-      <option value="yellow">Light yellow</option>
-    </select>
-  </div>
-}
-
 @if (!auth.isAuthenticated() || view() === 'login') {
   <app-login
-    [theme]="theme()"
-    (themeChanged)="setTheme($event)"
     (authenticated)="handleAuthenticated()"
   />
 } @else if (view() === 'customer-portal') {
