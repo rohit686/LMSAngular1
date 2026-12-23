@@ -1,0 +1,133 @@
+<div class="status-update-page">
+  <header class="status-update-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to service call"
+      (click)="cancelled.emit()"
+    >
+      ‹
+    </button>
+    <h1>Update Status</h1>
+    <span class="header-spacer" aria-hidden="true"></span>
+  </header>
+
+  <main class="status-update-content">
+    <form class="status-form" (submit)="saveStatus($event)">
+      @if (error()) {
+        <p class="empty-state" role="alert">{{ error() }}</p>
+      }
+      <p class="call-number">
+        {{ serviceCall()?.callNumber ?? 'Service call' }}
+        <span class="priority-badge">{{ serviceCall()?.priority ?? '' }}</span>
+      </p>
+
+      <label class="form-field">
+        <span>Select Status</span>
+        <select [value]="selectedStatus()" (change)="onStatusChange($event)">
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+
+      @if (!isTechnician()) {
+        <label class="form-field">
+          <span>Technician</span>
+          <select [value]="technicianId()" (change)="onTechnicianChange($event)">
+            <option value="">Unassigned</option>
+            @for (technician of techniciansList(); track technician.id) {
+              <option [value]="technician.id">{{ technician.name }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <label class="form-field">
+        <span>Work Done</span>
+        <textarea
+          rows="3"
+          [value]="workDone()"
+          (input)="onWorkDoneChange($event)"
+          placeholder="Describe the work completed"
+        ></textarea>
+      </label>
+
+      <section class="parts-section" aria-labelledby="parts-title">
+        <h2 id="parts-title">Parts Used ({{ parts().length }})</h2>
+        @if (parts().length) {
+          <ul class="parts-list">
+            @for (part of parts(); track $index; let index = $index) {
+              <li>
+                <span>{{ part.name }}</span>
+                <span class="part-quantity">x {{ part.quantity }}</span>
+                <button
+                  class="remove-part"
+                  type="button"
+                  [attr.aria-label]="'Remove ' + part.name"
+                  (click)="removePart(index)"
+                >
+                  ×
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="no-parts">No parts added.</p>
+        }
+        <button class="add-part-button" type="button" (click)="addPartOpen.set(true)">
+          <span aria-hidden="true">＋</span>
+          Add More Parts
+        </button>
+      </section>
+
+      <app-media-attachment-picker (attachmentsChange)="media.set($event)" />
+
+      <button class="save-button" type="submit" [disabled]="saving() || !canUpdateCall()">
+        {{ saving() ? 'Saving…' : 'Save Status' }}
+      </button>
+    </form>
+  </main>
+
+  @if (addPartOpen()) {
+    <div class="modal-backdrop" (click)="addPartOpen.set(false)">
+      <section
+        class="part-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-part-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="add-part-title">Add part</h2>
+        <form (submit)="addPart($event, partName.value, partQuantity.value)">
+          <label>
+            Part name
+            <input #partName name="partName" required />
+          </label>
+          <label>
+            Quantity
+            <input
+              #partQuantity
+              name="quantity"
+              type="number"
+              min="1"
+              step="1"
+              value="1"
+              required
+            />
+          </label>
+          <div class="dialog-actions">
+            <button class="cancel-button" type="button" (click)="addPartOpen.set(false)">
+              Cancel
+            </button>
+            <button class="confirm-button" type="submit">Add part</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+</div>

@@ -1,0 +1,158 @@
+<div class="service-call-page">
+  <header class="service-call-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to dashboard"
+      (click)="dashboard.emit()"
+    >
+      ‹
+    </button>
+    <h1>Service Call Details</h1>
+    <span class="header-spacer" aria-hidden="true"></span>
+  </header>
+
+  <main class="service-call-content">
+    @if (serviceCall(); as call) {
+      <section class="call-card" aria-labelledby="call-number">
+        <div class="call-heading">
+          <h2 id="call-number">{{ call.callNumber }}</h2>
+          <span class="priority-badge">{{ call.priority }}</span>
+        </div>
+        <p class="call-status" [class.closed]="status() === 'Completed'">
+          {{ status() }}
+        </p>
+
+        <dl class="details-list">
+          <div class="detail-item">
+            <dt>Project ID</dt>
+            <dd>{{ call.projectId }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Elevator ID</dt>
+            <dd>{{ call.elevatorId }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Issue</dt>
+            <dd>{{ call.title || call.issue || '—' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Scheduled visit</dt>
+            <dd>{{ call.scheduledAt || 'Not scheduled' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Created on</dt>
+            <dd>{{ call.createdAt || '—' }}</dd>
+          </div>
+          <div class="detail-item description-item">
+            <dt>Description</dt>
+            <dd>{{ call.issue || call.title || '—' }}</dd>
+          </div>
+        </dl>
+        @if (call.photos?.length || call.voiceNotes?.length) {
+          <section class="call-media" aria-label="Status update attachments">
+            @if (call.photos?.length) {
+              <div class="call-photos">
+                @for (photo of call.photos ?? []; track photo) {
+                  <img [src]="photo" alt="Photo attached to service call update" />
+                }
+              </div>
+            }
+            @if (call.voiceNotes?.length) {
+              <div class="call-voice-notes">
+                @for (voiceNote of call.voiceNotes ?? []; track voiceNote) {
+                  <audio controls [src]="voiceNote"></audio>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        @if (statusUpdates().length) {
+          <section class="status-updates-section" aria-label="Service call status updates">
+            <h3>Status Updates</h3>
+            <div class="status-updates-list">
+              @for (update of statusUpdates(); track update.id) {
+                <article class="status-update-entry">
+                  <div class="update-header">
+                    <strong>{{ update.status }}</strong>
+                    <small>Updated by {{ update.updatedBy }} on {{ update.updatedAt | date : 'short' }}</small>
+                  </div>
+                  @if (update.workDone) {
+                    <p class="update-work">{{ update.workDone }}</p>
+                  }
+                  @if (update.mediaAttachments?.length) {
+                    <div class="media-attachments">
+                      @for (media of update.mediaAttachments; track media.id) {
+                        @if (media.contentType.startsWith('image/')) {
+                          <div class="media-item image-item">
+                            <button
+                              type="button"
+                              class="media-button"
+                              [title]="'Download ' + media.fileName"
+                              (click)="downloadMedia(media)"
+                            >
+                              <img [src]="media.url" [alt]="media.fileName" class="attachment-image" />
+                              <span class="attachment-name">{{ media.fileName }}</span>
+                            </button>
+                          </div>
+                        } @else if (media.contentType.startsWith('audio/')) {
+                          <div class="media-item audio-item">
+                            <audio controls [src]="media.url"></audio>
+                            <div class="attachment-info">
+                              <button
+                                type="button"
+                                class="download-link"
+                                [title]="'Download ' + media.fileName"
+                                (click)="downloadMedia(media)"
+                              >
+                                ⬇ {{ media.fileName }}
+                              </button>
+                            </div>
+                          </div>
+                        }
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          </section>
+        }
+      </section>
+
+      <section class="call-actions" aria-label="Service call actions">
+        <button class="update-button" type="button" (click)="createRequested.emit()">
+          Log another
+        </button>
+        <button
+          class="update-button"
+          type="button"
+          [disabled]="status() === 'Completed'"
+          (click)="updateRequested.emit()"
+        >
+          Update Status
+        </button>
+        <button
+          class="close-button"
+          type="button"
+          [disabled]="status() === 'Completed'"
+          (click)="closeCall()"
+        >
+          {{ status() === 'Completed' ? 'Call Completed' : 'Complete Call' }}
+        </button>
+      </section>
+    } @else {
+      <p class="empty-state">No service calls are available.</p>
+      <section class="call-actions" aria-label="Service call actions">
+        <button class="update-button" type="button" (click)="createRequested.emit()">
+          Log a service call
+        </button>
+      </section>
+    }
+  </main>
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+</div>

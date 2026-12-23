@@ -1,0 +1,107 @@
+<div class="technicians-page">
+  <header class="technicians-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to dashboard"
+      (click)="dashboard.emit()"
+    >
+      ‹
+    </button>
+    <h1>Technicians</h1>
+    <span class="header-action" aria-hidden="true"></span>
+  </header>
+
+  <div class="search-bar">
+    <label class="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Search technicians"
+        aria-label="Search technicians"
+        (input)="onSearch($event)"
+      />
+    </label>
+  </div>
+
+  <main class="technician-content">
+    <p class="page-description">Manage your field service team</p>
+    @if (error()) {
+      <p class="empty-state" role="alert">{{ error() }}</p>
+    }
+
+    <section class="technician-list" aria-label="Technicians">
+      @for (technician of filteredTechnicians(); track technician.id) {
+        <article class="technician-card">
+          <span class="avatar" aria-hidden="true">
+            {{ technician.name.charAt(0) }}{{ technician.name.split(' ')[1]?.charAt(0) }}
+          </span>
+          <div class="technician-details">
+            <h2>{{ technician.name }}</h2>
+            <p>{{ technician.phone }}</p>
+          </div>
+          <span
+            class="status-badge"
+            [class.available]="technician.status === 'Available'"
+            [class.on-duty]="technician.status === 'On Duty'"
+            [class.on-leave]="technician.status === 'On Leave'"
+          >
+            {{ technician.status }}
+          </span>
+        </article>
+      } @empty {
+        <p class="empty-state">No technicians match your search.</p>
+      }
+    </section>
+  </main>
+
+  <button
+    class="add-button"
+    type="button"
+    aria-label="Add technician"
+    (click)="addFormOpen.set(true)"
+  >
+    <span aria-hidden="true">+</span>
+  </button>
+
+  @if (addFormOpen()) {
+    <div class="modal-backdrop" (click)="addFormOpen.set(false)">
+      <section
+        class="add-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-technician-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="add-technician-title">Add technician</h2>
+        <form (submit)="addTechnician($event, nameInput.value, phoneInput.value, emailInput.value)">
+          <label>
+            Full name
+            <input #nameInput name="name" autocomplete="name" required />
+          </label>
+          <label>
+            Phone number
+            <input #phoneInput name="phone" type="tel" autocomplete="tel" required />
+          </label>
+          <label>
+            Email
+            <input #emailInput name="email" type="email" autocomplete="email" />
+          </label>
+          <div class="dialog-actions">
+            <button class="cancel-button" type="button" (click)="addFormOpen.set(false)">
+              Cancel
+            </button>
+            <button class="save-button" type="submit">Add technician</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+</div>

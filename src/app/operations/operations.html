@@ -1,0 +1,655 @@
+<div class="operations-page">
+  <header class="operations-header">
+    <button
+      class="back-button"
+      type="button"
+      [attr.aria-label]="
+        page() === 'stock' ||
+        page() === 'quotations' ||
+        page() === 'invoices' ||
+        page() === 'payments' ||
+        page() === 'customers'
+          ? 'Back to dashboard'
+          : 'Back to list'
+      "
+      (click)="
+        page() === 'add-stock'
+          ? openPage('stock')
+          : page() === 'quotation-detail'
+            ? openPage('quotations')
+            : page() === 'invoice-detail'
+              ? openPage('invoices')
+              : home.emit()
+      "
+    >
+      ‹
+    </button>
+    <h1>
+      @switch (page()) {
+        @case ('stock') {
+          Stock List
+        }
+        @case ('add-stock') {
+          Add Stock
+        }
+        @case ('quotations') {
+          Quotations
+        }
+        @case ('quotation-detail') {
+          Quotation Details
+        }
+        @case ('invoices') {
+          Invoices
+        }
+        @case ('invoice-detail') {
+          Invoice Details
+        }
+        @case ('payments') {
+          Payments
+        }
+        @case ('customers') {
+          Customers
+        }
+      }
+    </h1>
+    <span class="header-action" aria-hidden="true"></span>
+  </header>
+
+  <main class="operations-content">
+    @if (error()) {
+      <p class="empty-state" role="alert">{{ error() }}</p>
+    }
+    @switch (page()) {
+      @case ('stock') {
+        <div class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search stock..."
+            aria-label="Search stock"
+            (input)="onSearch($event)"
+          />
+        </div>
+        <section class="stock-list" aria-label="Inventory stock">
+          @for (item of visibleStock(); track item.name) {
+            <article class="stock-row">
+              <div class="stock-info">
+                <strong>{{ item.name }}</strong>
+                <small>{{ item.category }}</small>
+              </div>
+              <div class="stock-quantity">
+                <strong
+                  >{{ item.quantity }} <small>{{ item.unit }}</small></strong
+                >
+                <span class="stock-badge" [class.low-stock]="item.level === 'Low Stock'">
+                  {{ item.level }}
+                </span>
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-state">No stock items match your search.</p>
+          }
+        </section>
+        <button
+          class="floating-add"
+          type="button"
+          aria-label="Add stock"
+          (click)="openPage('add-stock')"
+        >
+          +
+        </button>
+      }
+
+      @case ('add-stock') {
+        <form
+          class="operations-form"
+          (submit)="
+            saveStock(
+              $event,
+              itemName.value,
+              category.value,
+              quantity.value,
+              unit.value,
+              purchaseDate.value,
+              supplier.value,
+              billNumber.value,
+              remarks.value
+            )
+          "
+        >
+          <label>Item Name<input #itemName name="itemName" required /></label>
+          <label>
+            Category
+            <select #category name="category" required>
+              <option value="Electrical">Electrical</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Consumable">Consumable</option>
+            </select>
+          </label>
+          <label
+            >Quantity<input #quantity name="quantity" type="number" min="1" step="1" required
+          /></label>
+          <label>
+            Unit
+            <select #unit name="unit">
+              <option value="Nos">Nos</option>
+              <option value="Mtr">Mtr</option>
+              <option value="Ltr">Ltr</option>
+              <option value="Kg">Kg</option>
+            </select>
+          </label>
+          <label
+            >Purchase Date<input #purchaseDate name="purchaseDate" type="date" required
+          /></label>
+          <label>
+            Supplier
+            <select #supplier name="supplier">
+              <option value="Om Electricals">Om Electricals</option>
+              <option value="ABC Suppliers">ABC Suppliers</option>
+              <option value="Metro Industrial">Metro Industrial</option>
+            </select>
+          </label>
+          <label>Bill No.<input #billNumber name="billNumber" placeholder="INV-3321" /></label>
+          <label
+            >Remarks<textarea #remarks name="remarks" rows="3" placeholder="Add remarks"></textarea>
+          </label>
+          <button class="primary-button" type="submit">Save</button>
+        </form>
+      }
+
+      @case ('quotations') {
+        <div class="filter-tabs" aria-label="Filter quotations">
+          @for (filter of filters(); track filter) {
+            <button
+              type="button"
+              [class.active]="selectedFilter() === filter"
+              (click)="setFilter(filter)"
+            >
+              {{ filter }}
+            </button>
+          }
+        </div>
+        <div class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search quotations..."
+            aria-label="Search quotations"
+            (input)="onSearch($event)"
+          />
+        </div>
+        <section class="record-list" aria-label="Quotations">
+          @for (quote of visibleQuotes(); track quote.number) {
+            <button class="record-row" type="button" (click)="openQuote(quote)">
+              <span class="record-copy">
+                <strong>{{ quote.number }}</strong>
+                <small>{{ quote.customer }} <span>•</span> {{ quote.elevators }}</small>
+                <small>{{ quote.date }}</small>
+              </span>
+              <span class="record-value">
+                <strong>{{ formatAmount(quote.amount) }}</strong>
+                <small class="status-badge" [class]="quote.status.toLowerCase()">{{
+                  quote.status
+                }}</small>
+              </span>
+            </button>
+          } @empty {
+            <p class="empty-state">No quotations match your filter.</p>
+          }
+        </section>
+        <button
+          class="floating-add"
+          type="button"
+          aria-label="Create quotation"
+          (click)="formOpen.set(true)"
+        >
+          +
+        </button>
+      }
+
+      @case ('quotation-detail') {
+        @if (selectedQuote(); as quote) {
+          <section class="detail-card">
+            <div class="detail-heading">
+              <strong>{{ quote.number }}</strong>
+              <span class="status-badge" [class]="quote.status.toLowerCase()">{{
+                quote.status
+              }}</span>
+            </div>
+            <dl class="summary-list">
+              <div>
+                <dt>Customer</dt>
+                <dd>{{ quote.customer }}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{{ quote.location }}</dd>
+              </div>
+              <div>
+                <dt>Contact Person</dt>
+                <dd>Mr. Raghav Malhotra</dd>
+              </div>
+              <div>
+                <dt>Quotation Date</dt>
+                <dd>{{ quote.date }}</dd>
+              </div>
+              <div>
+                <dt>Valid Till</dt>
+                <dd>01 Jun 2025</dd>
+              </div>
+            </dl>
+            <section class="line-items">
+              <h2>Items</h2>
+              @for (item of quote.items; track item.name) {
+                <div class="line-item">
+                  <span
+                    >{{ item.name }}<small>{{ item.quantity }} Nos</small></span
+                  >
+                  <strong>{{ formatAmount(item.amount) }}</strong>
+                </div>
+              }
+            </section>
+            <div class="total-row">
+              <strong>Total</strong><strong>{{ formatAmount(quote.amount) }}</strong>
+            </div>
+            <div class="detail-actions">
+              <button class="secondary-button" type="button" (click)="editQuote()">Edit</button>
+              <button class="primary-button" type="button" (click)="sendQuote()">Send</button>
+            </div>
+          </section>
+        } @else {
+          <p class="empty-state">Select a quotation to view its details.</p>
+        }
+      }
+
+      @case ('invoices') {
+        <div class="filter-tabs" aria-label="Filter invoices">
+          @for (filter of filters(); track filter) {
+            <button
+              type="button"
+              [class.active]="selectedFilter() === filter"
+              (click)="setFilter(filter)"
+            >
+              {{ filter }}
+            </button>
+          }
+        </div>
+        <div class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search invoices..."
+            aria-label="Search invoices"
+            (input)="onSearch($event)"
+          />
+        </div>
+        <section class="record-list" aria-label="Invoices">
+          @for (invoice of visibleInvoices(); track invoice.number) {
+            <button class="record-row" type="button" (click)="openInvoice(invoice)">
+              <span class="record-copy">
+                <strong>{{ invoice.number }}</strong>
+                <small>{{ invoice.customer }}</small>
+                <small>{{ invoice.date }}</small>
+              </span>
+              <span class="record-value">
+                <strong>{{ formatAmount(invoice.amount) }}</strong>
+                <small class="status-badge" [class]="invoice.status.toLowerCase()">{{
+                  invoice.status
+                }}</small>
+              </span>
+            </button>
+          } @empty {
+            <p class="empty-state">No invoices match your filter.</p>
+          }
+        </section>
+        <button
+          class="floating-add"
+          type="button"
+          aria-label="Create invoice"
+          (click)="formOpen.set(true)"
+        >
+          +
+        </button>
+      }
+
+      @case ('invoice-detail') {
+        @if (selectedInvoice(); as invoice) {
+          <section class="detail-card">
+            <div class="detail-heading">
+              <strong>{{ invoice.number }}</strong>
+              <span class="status-badge" [class]="invoice.status.toLowerCase()">{{
+                invoice.status
+              }}</span>
+            </div>
+            <dl class="summary-list">
+              <div>
+                <dt>Customer</dt>
+                <dd>{{ invoice.customer }}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{{ invoice.location }}</dd>
+              </div>
+              <div>
+                <dt>Invoice Date</dt>
+                <dd>{{ invoice.date }}</dd>
+              </div>
+              <div>
+                <dt>Due Date</dt>
+                <dd>{{ invoice.dueDate }}</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd>{{ formatAmount(invoice.amount) }}</dd>
+              </div>
+              <div>
+                <dt>Paid Amount</dt>
+                <dd>{{ formatAmount(invoice.paid) }}</dd>
+              </div>
+              <div>
+                <dt>Due Amount</dt>
+                <dd>{{ formatAmount(invoice.amount - invoice.paid) }}</dd>
+              </div>
+            </dl>
+            <section class="line-items">
+              <h2>Items</h2>
+              @for (item of invoice.items; track item.name) {
+                <div class="line-item">
+                  <span
+                    >{{ item.name }}<small>{{ item.quantity }} Nos</small></span
+                  >
+                  <strong>{{ formatAmount(item.amount) }}</strong>
+                </div>
+              } @empty {
+                <div class="line-item">
+                  <span>Elevator service<small>1 item</small></span
+                  ><strong>{{ formatAmount(invoice.amount) }}</strong>
+                </div>
+              }
+            </section>
+            <div class="detail-actions">
+              <button
+                class="primary-button"
+                type="button"
+                [disabled]="invoice.status === 'Paid'"
+                (click)="paymentFormOpen.set(true)"
+              >
+                {{ invoice.status === 'Paid' ? 'Paid' : 'Record Payment' }}
+              </button>
+              <button
+                class="secondary-button"
+                type="button"
+                (click)="showToast('Invoice download started')"
+              >
+                Download
+              </button>
+            </div>
+          </section>
+        } @else {
+          <p class="empty-state">Select an invoice to view its details.</p>
+        }
+      }
+
+      @case ('payments') {
+        <div class="filter-tabs" aria-label="Filter payments">
+          @for (filter of filters(); track filter) {
+            <button
+              type="button"
+              [class.active]="selectedFilter() === filter"
+              (click)="setFilter(filter)"
+            >
+              {{ filter }}
+            </button>
+          }
+        </div>
+        <div class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search payments..."
+            aria-label="Search payments"
+            (input)="onSearch($event)"
+          />
+        </div>
+        <section class="record-list" aria-label="Payments">
+          @for (payment of visiblePayments(); track payment.number) {
+            <article class="record-row">
+              <span class="record-copy">
+                <strong>{{ payment.number }}</strong>
+                <small>From: {{ payment.customer }}</small>
+                <small>{{ payment.date }}</small>
+              </span>
+              <span class="record-value">
+                <strong>{{ formatAmount(payment.amount) }}</strong>
+                <small class="status-badge" [class]="payment.status.toLowerCase()">{{
+                  payment.status
+                }}</small>
+              </span>
+            </article>
+          } @empty {
+            <p class="empty-state">No payments match your filter.</p>
+          }
+        </section>
+        <button
+          class="floating-add"
+          type="button"
+          aria-label="Record payment"
+          (click)="openPage('invoices')"
+        >
+          +
+        </button>
+      }
+
+      @case ('customers') {
+        <div class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search customers..."
+            aria-label="Search customers"
+            (input)="onSearch($event)"
+          />
+        </div>
+        <section class="record-list customer-list" aria-label="Customers">
+          @for (customer of visibleCustomers(); track customer.phone) {
+            <article class="customer-row">
+              <span class="customer-avatar" aria-hidden="true">{{
+                customer.kind === 'business' ? '▤' : '♙'
+              }}</span>
+              <span class="record-copy">
+                <strong>{{ customer.name }}</strong>
+                <small>{{ customer.location }}</small>
+                <small>{{ customer.phone }}</small>
+              </span>
+              <span class="card-arrow" aria-hidden="true">›</span>
+            </article>
+          } @empty {
+            <p class="empty-state">No customers match your search.</p>
+          }
+        </section>
+        <button
+          class="floating-add"
+          type="button"
+          aria-label="Add customer"
+          (click)="formOpen.set(true)"
+        >
+          +
+        </button>
+      }
+    }
+  </main>
+
+  @if (formOpen()) {
+    <div class="modal-backdrop" (click)="formOpen.set(false)">
+      <section
+        class="record-dialog"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()"
+      >
+        @if (page() === 'quotations') {
+          <h2>Create quotation</h2>
+          <form (submit)="saveQuote($event, customerInput.value, amountInput.value)">
+            <label>Customer<input #customerInput name="customer" required /></label>
+            <label
+              >Amount (₹)<input #amountInput name="amount" type="number" min="1" required
+            /></label>
+            <div class="dialog-actions">
+              <button class="secondary-button" type="button" (click)="formOpen.set(false)">
+                Cancel
+              </button>
+              <button class="primary-button" type="submit">Create</button>
+            </div>
+          </form>
+        } @else if (page() === 'invoices') {
+          <h2>Create invoice</h2>
+          @if (acceptedQuotes().length) {
+            <form (submit)="createInvoice($event, quoteInput.value)">
+              <label>
+                Accepted quotation
+                <select #quoteInput name="quotation" required>
+                  @for (quote of acceptedQuotes(); track quote.number) {
+                    <option [value]="quote.number">
+                      {{ quote.number }} · {{ quote.customer }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <div class="dialog-actions">
+                <button class="secondary-button" type="button" (click)="formOpen.set(false)">
+                  Cancel
+                </button>
+                <button class="primary-button" type="submit">Create invoice</button>
+              </div>
+            </form>
+          } @else {
+            <p class="empty-state">There are no accepted quotations to invoice.</p>
+            <div class="dialog-actions">
+              <button class="secondary-button" type="button" (click)="formOpen.set(false)">
+                Close
+              </button>
+            </div>
+          }
+        } @else if (page() === 'quotation-detail') {
+          <h2>Edit quotation</h2>
+          <form (submit)="saveQuote($event, customerInput.value, amountInput.value)">
+            <label>
+              Customer
+              <input
+                #customerInput
+                name="customer"
+                [value]="selectedQuote()?.customer ?? ''"
+                required
+              />
+            </label>
+            <label>
+              Amount (₹)
+              <input
+                #amountInput
+                name="amount"
+                type="number"
+                min="1"
+                [value]="selectedQuote()?.amount ?? ''"
+                required
+              />
+            </label>
+            <div class="dialog-actions">
+              <button
+                class="secondary-button"
+                type="button"
+                (click)="formOpen.set(false); editingQuote.set(null)"
+              >
+                Cancel
+              </button>
+              <button class="primary-button" type="submit">Save changes</button>
+            </div>
+          </form>
+        } @else {
+          <h2>Add customer</h2>
+          <form
+            (submit)="
+              saveCustomer($event, customerInput.value, locationInput.value, phoneInput.value)
+            "
+          >
+            <label>Name<input #customerInput name="name" required /></label>
+            <label>Location<input #locationInput name="location" required /></label>
+            <label>Phone<input #phoneInput name="phone" type="tel" required /></label>
+            <div class="dialog-actions">
+              <button class="secondary-button" type="button" (click)="formOpen.set(false)">
+                Cancel
+              </button>
+              <button class="primary-button" type="submit">Save</button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+
+  @if (paymentFormOpen()) {
+    <div class="modal-backdrop" (click)="paymentFormOpen.set(false)">
+      <section
+        class="record-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="record-payment-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="record-payment-title">Record payment</h2>
+        @if (selectedInvoice(); as invoice) {
+          <form
+            (submit)="
+              recordPayment(
+                $event,
+                paymentAmount.value,
+                paymentMethod.value,
+                paymentDate.value,
+                paymentReference.value
+              )
+            "
+          >
+            <label>
+              Amount (₹)
+              <input
+                #paymentAmount
+                name="amount"
+                type="number"
+                min="1"
+                [max]="invoice.amount - invoice.paid"
+                [value]="invoice.amount - invoice.paid"
+                required
+              />
+            </label>
+            <label>
+              Payment method
+              <select #paymentMethod name="method">
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </label>
+            <label>
+              Payment date
+              <input #paymentDate name="date" type="date" required />
+            </label>
+            <label>
+              Reference
+              <input #paymentReference name="reference" />
+            </label>
+            <div class="dialog-actions">
+              <button class="secondary-button" type="button" (click)="paymentFormOpen.set(false)">
+                Cancel
+              </button>
+              <button class="primary-button" type="submit">Save payment</button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+</div>

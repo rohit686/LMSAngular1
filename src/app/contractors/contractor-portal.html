@@ -1,0 +1,176 @@
+<main class="contractor-portal-page">
+  <header class="portal-header">
+    <div class="portal-brand">
+      <span class="brand-mark" aria-hidden="true">▥</span>
+      <div>
+        <p class="eyebrow">LANDMARK ELEVATOR</p>
+        <h1>Contractor Workspace</h1>
+      </div>
+    </div>
+    <button class="sign-out-button" type="button" (click)="signOutRequested.emit()">
+      Sign out
+    </button>
+  </header>
+
+  <div class="portal-content">
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    @if (success()) {
+      <p class="notice success" role="status">{{ success() }}</p>
+    }
+
+    @if (loadingProjects()) {
+      <p class="empty-card" role="status">Loading your projects…</p>
+    } @else if (!projects().length) {
+      <section class="empty-card">
+        <h2>No projects assigned</h2>
+        <p>Ask an administrator to assign a project to your contractor account.</p>
+      </section>
+    } @else {
+      <section class="project-selector-card">
+        <div>
+          <p class="eyebrow">YOUR ASSIGNMENTS</p>
+          <h2>Select a project</h2>
+        </div>
+        <select
+          aria-label="Assigned project"
+          [value]="selectedProject()?.id ?? ''"
+          (change)="changeProject($event)"
+        >
+          @for (project of projects(); track project.id) {
+            <option [value]="project.id">{{ project.name }} · {{ project.site }}</option>
+          }
+        </select>
+      </section>
+
+      @if (selectedProject(); as project) {
+        <section class="project-heading">
+          <div>
+            <p class="eyebrow">PROJECT OVERVIEW</p>
+            <h2>{{ project.name }}</h2>
+            <p>
+              {{ project.site }}
+              @if (project.customerName) {
+                · {{ project.customerName }}
+              }
+            </p>
+          </div>
+          <span class="project-status">{{ projectStatus(project) }}</span>
+        </section>
+
+        @if (loadingProjectData()) {
+          <p class="empty-card" role="status">Loading project details…</p>
+        } @else {
+          <section class="workspace-grid">
+            <article class="workspace-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">DAILY PROGRESS</p>
+                  <h2>Submit a project update</h2>
+                </div>
+              </div>
+              <form
+                class="workspace-form"
+                (submit)="
+                  submitDailyReport(
+                    $event,
+                    workCompleted.value,
+                    blockers.value,
+                    nextSteps.value,
+                    workCompleted,
+                    blockers,
+                    nextSteps
+                  )
+                "
+              >
+                <div class="form-row">
+                  <label>
+                    <span>Report date</span>
+                    <input
+                      type="date"
+                      [value]="reportDate()"
+                      (change)="setReportDate($event)"
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span>Status</span>
+                    <select [value]="reportStatus()" (change)="setReportStatus($event)">
+                      @for (status of reportStatuses; track status) {
+                        <option [value]="status">{{ statusLabel(status) }}</option>
+                      }
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Work completed</span>
+                  <textarea #workCompleted rows="3" maxlength="4000" required></textarea>
+                </label>
+                <label>
+                  <span>Blockers (optional)</span>
+                  <textarea #blockers rows="2" maxlength="2000"></textarea>
+                </label>
+                <label>
+                  <span>Next steps (optional)</span>
+                  <textarea #nextSteps rows="2" maxlength="2000"></textarea>
+                </label>
+                <app-media-attachment-picker
+                  (attachmentsChange)="media.set($event)"
+                />
+                <button class="primary-button" type="submit" [disabled]="savingReport()">
+                  {{ savingReport() ? 'Saving…' : 'Save daily update' }}
+                </button>
+              </form>
+            </article>
+
+            <article class="workspace-card reports-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">PROJECT HISTORY</p>
+                  <h2>Daily updates</h2>
+                </div>
+              </div>
+              <div class="report-list">
+                @for (report of dailyReports(); track report.id) {
+                  <article class="report-entry">
+                    <div class="report-heading">
+                      <div>
+                        <strong>{{ report.reportDate }}</strong>
+                        <span class="report-status">{{ statusLabel(report.status) }}</span>
+                      </div>
+                      <time>{{ dateLabel(report.createdAt) }}</time>
+                    </div>
+                    <p>{{ report.workCompleted }}</p>
+                    @if (report.blockers) {
+                      <p><strong>Blockers:</strong> {{ report.blockers }}</p>
+                    }
+                    @if (report.nextSteps) {
+                      <p><strong>Next steps:</strong> {{ report.nextSteps }}</p>
+                    }
+                    @if (report.photos?.length) {
+                      <div class="report-photos" aria-label="Attached photos">
+                        @for (photo of report.photos ?? []; track photo) {
+                          <img [src]="photo" alt="Photo attached to daily update" />
+                        }
+                      </div>
+                    }
+                    @if (report.voiceNotes?.length) {
+                      <div class="report-voice-notes" aria-label="Attached voice notes">
+                        @for (voiceNote of report.voiceNotes ?? []; track voiceNote) {
+                          <audio controls [src]="voiceNote"></audio>
+                        }
+                      </div>
+                    }
+                  </article>
+                } @empty {
+                  <p class="empty-copy">No daily updates have been submitted yet.</p>
+                }
+              </div>
+            </article>
+          </section>
+        }
+      }
+    }
+  </div>
+</main>

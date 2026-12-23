@@ -1,0 +1,226 @@
+:host { display: block; min-height: 100vh; }
+
+/* ========== MOBILE FIRST (320px - 639px) ========== */
+.service-call-create-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 68px;
+  background: linear-gradient(150deg, #f8faff 0%, #f7f6ff 58%, #f1f8ff 100%);
+}
+
+.service-call-create-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+  border-bottom: 1px solid #edf0f6;
+  background: rgb(255 255 255 / 96%);
+}
+
+.service-call-create-header h1 {
+  margin: 0;
+  color: #17243c;
+  font-size: 16px;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back-button, .header-spacer {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.back-button {
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #344158;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.back-button:active {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.service-call-create-content {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.service-call-form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #edf0f6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(33, 52, 87, 0.03);
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+  color: #344158;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e9edf4;
+  border-radius: 8px;
+  color: #17243c;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.form-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: #315cc4;
+  box-shadow: 0 0 0 3px rgba(49, 92, 196, 0.1);
+}
+
+.form-field small {
+  color: #b4232d;
+  font-weight: 500;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dialog-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-button {
+  color: #344158;
+  background: #f0f3f8;
+}
+
+.save-button {
+  color: #fff;
+  background: linear-gradient(115deg, #315cc4, #7458cf);
+  box-shadow: 0 5px 14px rgba(49, 92, 196, 0.18);
+}
+
+.save-button:disabled {
+  background: #9ba4b3;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.empty-state {
+  padding: 14px;
+  border-radius: 8px;
+  color: #705220;
+  background: #fff6df;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ========== TABLET (640px - 1023px) ========== */
+@media (min-width: 640px) {
+  .service-call-create-page {
+    padding-bottom: 70px;
+  }
+
+  .service-call-create-header {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .service-call-create-header h1 {
+    font-size: 18px;
+  }
+
+  .service-call-create-content {
+    padding: 20px;
+  }
+
+  .service-call-form {
+    padding: 20px;
+  }
+}
+
+/* ========== DESKTOP (1024px - 1439px) ========== */
+@media (min-width: 1024px) {
+  .service-call-create-page {
+    padding-bottom: 0;
+  }
+
+  .service-call-create-header {
+    height: 70px;
+    padding: 0 24px;
+  }
+
+  .service-call-create-header h1 {
+    font-size: 20px;
+  }
+
+  .service-call-create-content {
+    padding: 24px;
+    max-width: 800px;
+  }
+
+  .service-call-form {
+    padding: 24px;
+  }
+}
+
+/* ========== LANDSCAPE MODE ========== */
+@media (orientation: landscape) and (max-height: 500px) {
+  .service-call-create-page {
+    padding-bottom: 50px;
+  }
+
+  .service-call-create-header {
+    height: 50px;
+  }
+}

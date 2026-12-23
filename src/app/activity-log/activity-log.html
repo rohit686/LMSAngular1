@@ -1,0 +1,52 @@
+<section class="activity-page" aria-labelledby="activity-log-title">
+  <header class="activity-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to dashboard"
+      (click)="dashboard.emit()"
+    >
+      ‹
+    </button>
+    <div>
+      <p class="eyebrow">ACCOUNTABILITY</p>
+      <h1 id="activity-log-title">Activity Log</h1>
+    </div>
+  </header>
+
+  <main class="activity-content">
+    <p class="activity-subtitle">
+      {{ isAdmin() ? 'Recent activity across all users.' : 'Recent activity for your account.' }}
+    </p>
+
+    @if (loading()) {
+      <p class="activity-state" role="status">Loading activity…</p>
+    } @else if (error()) {
+      <p class="activity-state activity-error" role="alert">{{ error() }}</p>
+    } @else {
+      <section class="activity-list" aria-label="Activity history">
+        @for (entry of entries(); track entry.id) {
+          <article class="activity-entry">
+            <div class="activity-entry-heading">
+              <strong>{{ actionLabel(entry) }}</strong>
+              <time [attr.datetime]="entry.occurredAt">{{ entry.occurredAt | date: 'medium' }}</time>
+            </div>
+            @if (isAdmin()) {
+              <p class="activity-actor">
+                {{ entry.userFullName || entry.userEmail }} · {{ entry.userEmail }}
+              </p>
+            }
+            @if (details(entry); as detail) {
+              <p class="activity-resource">{{ detail }}</p>
+            }
+            <p class="activity-status" [class.activity-failed]="entry.statusCode >= 400">
+              {{ statusLabel(entry) }}
+            </p>
+          </article>
+        } @empty {
+          <p class="activity-state">No activity has been recorded yet.</p>
+        }
+      </section>
+    }
+  </main>
+</section>

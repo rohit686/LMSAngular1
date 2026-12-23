@@ -1,0 +1,139 @@
+<div class="visits-page">
+  <header class="visits-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to dashboard"
+      (click)="dashboard.emit()"
+    >
+      ‹
+    </button>
+    <h1>{{ onlyUpcoming() ? 'Upcoming AMC services' : 'AMC service visits' }}</h1>
+    <p>
+      @if (isTechnician) {
+        Your assigned quarterly visits. Submit a text note for admin review.
+      } @else {
+        Quarterly visits for elevators under active AMC.
+      }
+    </p>
+    @if (!isTechnician) {
+      <div class="header-actions">
+        <button type="button" (click)="onlyUpcoming.update((value) => !value)">
+          {{ onlyUpcoming() ? 'Show all visits' : 'Next 10 days only' }}
+        </button>
+        <button type="button" (click)="scheduling.update((value) => !value)">
+          {{ scheduling() ? 'Cancel' : 'Schedule visit' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="visit-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (scheduling()) {
+    <form
+      class="visit-card schedule-form"
+      aria-label="Schedule AMC service visit"
+      (submit)="
+        scheduleVisit($event, elevatorSelect.value, dateInput.value, technicianSelect.value)
+      "
+    >
+      <label>
+        Elevator
+        <select #elevatorSelect required>
+          <option value="">Select elevator</option>
+          @for (elevator of elevators(); track elevator.id) {
+            @if (elevator.installationStatus === 'COMPLETED') {
+              <option [value]="elevator.id">{{ elevator.name }}</option>
+            }
+          }
+        </select>
+      </label>
+      <label>
+        Service date
+        <input #dateInput type="date" required />
+      </label>
+      <label>
+        Technician
+        <select #technicianSelect required>
+          <option value="">Select technician</option>
+          @for (technician of technicians(); track technician.id) {
+            <option [value]="technician.id">{{ technician.name }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit">Schedule</button>
+    </form>
+  }
+
+  <section class="visit-list" aria-label="AMC service visits">
+    @for (visit of visibleVisits(); track visit.id) {
+      <article class="visit-card">
+        <div class="visit-summary">
+          <div>
+            <h2>{{ visit.elevator.name }}</h2>
+            <p>{{ visit.project.name }} · {{ visit.project.site }}</p>
+            <p>Technician: {{ visit.technician?.name ?? 'Not assigned' }}</p>
+          </div>
+          <span class="visit-status" [class.review]="visit.status === 'REVIEW_PENDING'">
+            {{ visit.status === 'REVIEW_PENDING' ? 'Review pending' : 'Scheduled' }}
+          </span>
+        </div>
+        <p class="visit-date">
+          Service date: <strong>{{ visit.serviceDate }}</strong>
+        </p>
+        @if (visit.technicianNote) {
+          <p class="visit-note"><strong>Technician note:</strong> {{ visit.technicianNote }}</p>
+        }
+
+        @if (isTechnician) {
+          <form (submit)="submitNote($event, visit, noteInput.value)">
+            <label>
+              Service note
+              <textarea #noteInput rows="3" maxlength="4000" required>{{
+                visit.technicianNote ?? ''
+              }}</textarea>
+            </label>
+            <button type="submit">Submit for review</button>
+          </form>
+        } @else {
+          <form
+            class="reschedule-form"
+            (submit)="
+              updateSchedule($event, visit, rescheduleDate.value, rescheduleTechnician.value)
+            "
+          >
+            <label>
+              Date
+              <input #rescheduleDate type="date" [value]="visit.serviceDate" required />
+            </label>
+            <label>
+              Technician
+              <select #rescheduleTechnician required>
+                <option value="">Select technician</option>
+                @for (technician of technicians(); track technician.id) {
+                  <option
+                    [value]="technician.id"
+                    [selected]="technician.id === visit.assignedTechnicianId"
+                  >
+                    {{ technician.name }}
+                  </option>
+                }
+              </select>
+            </label>
+            <button type="submit">Update schedule</button>
+            @if (visit.status === 'REVIEW_PENDING') {
+              <button class="complete-button" type="button" (click)="completeVisit(visit)">
+                Mark done
+              </button>
+            }
+          </form>
+        }
+      </article>
+    } @empty {
+      <p class="visit-empty">No AMC service visits to show.</p>
+    }
+  </section>
+</div>

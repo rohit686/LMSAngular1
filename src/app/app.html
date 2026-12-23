@@ -1,0 +1,560 @@
+@if (auth.isAuthenticated() && view() !== 'login') {
+  <div class="theme-control">
+    <label for="application-theme">Theme</label>
+    <select
+      id="application-theme"
+      aria-label="Application color theme"
+      [value]="theme()"
+      (change)="setThemeFromEvent($event)"
+    >
+      <option value="blue">Blue &amp; violet</option>
+      <option value="yellow">Light yellow</option>
+    </select>
+  </div>
+}
+
+@if (!auth.isAuthenticated() || view() === 'login') {
+  <app-login
+    [theme]="theme()"
+    (themeChanged)="setTheme($event)"
+    (authenticated)="handleAuthenticated()"
+  />
+} @else if (view() === 'customer-portal') {
+  <app-customer-portal (signOutRequested)="signOut()" (dashboard)="navigate('customer-portal')" />
+} @else if (view() === 'contractor-portal') {
+  @defer (on immediate) {
+    <app-contractor-portal (signOutRequested)="signOut()" />
+  } @placeholder {
+    <p class="empty-state" role="status">Loading contractor workspace…</p>
+  }
+} @else if (view() === 'contractors') {
+  @defer (on immediate) {
+    <app-contractor-management (dashboard)="navigate('dashboard')" />
+  } @placeholder {
+    <p class="empty-state" role="status">Loading contractor management…</p>
+  }
+} @else if (view() === 'operations') {
+  <app-operations [initialPage]="operationsPage()" (home)="navigate('dashboard')" />
+} @else if (view() === 'activity-log') {
+  <app-activity-log (dashboard)="navigate('dashboard')" />
+} @else if (view() === 'amc-services' || view() === 'amc-services-upcoming') {
+  <app-amc-service-visits
+    [upcomingOnly]="view() === 'amc-services-upcoming'"
+    (dashboard)="navigate(isTechnician() ? 'complaints' : 'dashboard')"
+  />
+} @else if (view() === 'amc-elevators') {
+  <app-elevators [amcOnly]="true" (dashboard)="navigate('dashboard')" />
+} @else if (view() === 'elevators') {
+  <app-elevators (dashboard)="navigate('dashboard')" />
+} @else if (view() === 'service-call-create') {
+  <app-service-call-create
+    (cancelled)="cancelServiceCallCreate()"
+    (saved)="handleServiceCallCreated($event)"
+  />
+} @else if (view() === 'service-call') {
+  <app-service-call-details
+    [serviceCalls]="dashboardData()?.recentServiceCalls ?? []"
+    [status]="selectedServiceCall()?.status ?? serviceCallStatus()"
+    (dashboard)="navigate('dashboard')"
+    (createRequested)="navigate('service-call-create')"
+    (updateRequested)="navigate('status-update')"
+    (statusChange)="updateServiceCallStatus($event)"
+  />
+} @else if (view() === 'complaints') {
+  <app-customer-complaints
+    (dashboard)="navigate('dashboard')"
+    (createRequested)="handleComplaintCreate()"
+    (reassignRequested)="handleComplaintReassign($event)"
+  />
+} @else if (view() === 'status-update') {
+  <app-service-call-status-update
+    [serviceCall]="selectedServiceCall()"
+    [currentStatus]="selectedServiceCall()?.status ?? serviceCallStatus()"
+    (cancelled)="cancelStatusUpdate()"
+    (saved)="handleServiceCallSaved($event)"
+  />
+} @else if (view() === 'projects') {
+  <app-projects
+    (dashboard)="navigate('dashboard')"
+    (addCustomerRequested)="openOperations('customers')"
+  />
+} @else if (view() === 'technicians') {
+  <app-technicians (dashboard)="navigate('dashboard')" />
+} @else if (view() === 'complaints') {
+  <app-customer-complaints (dashboard)="navigate('dashboard')" />
+} @else {
+  <div class="app-shell">
+    <header class="topbar">
+      <button
+        class="icon-button menu-button"
+        type="button"
+        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+        aria-controls="main-navigation"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <span class="menu-glyph" aria-hidden="true">☰</span>
+      </button>
+
+      <button
+        class="brand"
+        type="button"
+        aria-label="Landmark Elevator home"
+        (click)="navigate('dashboard')"
+      >
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 34 34" role="img">
+            <path d="M7 27V7h8v20M19 27V7h8v20M4 27h26M4 11h26" />
+            <path d="M11 15h1m-1 4h1m-1 4h1m11-8h1m-1 4h1m-1 4h1" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>LANDMARK ELEVATOR</strong>
+          <small>MAINTENANCE SYSTEMS</small>
+        </span>
+      </button>
+
+      <app-notification-center />
+    </header>
+
+    <button
+      class="menu-backdrop"
+      type="button"
+      aria-hidden="true"
+      tabindex="-1"
+      [disabled]="!menuOpen()"
+      [class.open]="menuOpen()"
+      (click)="closeMenu()"
+    ></button>
+
+    <nav
+      id="main-navigation"
+      class="menu-panel"
+      [class.open]="menuOpen()"
+      [attr.aria-hidden]="!menuOpen()"
+      [attr.inert]="menuOpen() ? null : ''"
+      aria-label="Main menu"
+    >
+      <div class="menu-panel-heading">
+        <div>
+          <span>LANDMARK ELEVATOR</span>
+          <strong>Navigation</strong>
+        </div>
+        <button class="menu-close" type="button" aria-label="Close menu" (click)="closeMenu()">
+          ×
+        </button>
+      </div>
+
+      <div class="menu-section">
+        <span class="menu-section-label">OVERVIEW</span>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'dashboard'"
+          type="button"
+          (click)="navigate('dashboard')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">⌂</span>Dashboard
+        </button>
+      </div>
+
+      <div class="menu-section">
+        <span class="menu-section-label">OPERATIONS</span>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'elevators' || view() === 'amc-elevators'"
+          type="button"
+          (click)="navigate('elevators')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">▤</span>Elevators
+        </button>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'projects'"
+          type="button"
+          (click)="navigate('projects')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">▣</span>Projects
+        </button>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'technicians'"
+          type="button"
+          (click)="navigate('technicians')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">♙</span>Technicians
+        </button>
+      </div>
+
+      <div class="menu-section">
+        <span class="menu-section-label">SERVICE</span>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'service-call'"
+          type="button"
+          (click)="navigate('service-call')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">⚒</span>Service calls
+        </button>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'complaints'"
+          type="button"
+          (click)="navigate('complaints')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">▧</span>Customer complaints
+        </button>
+        <button class="menu-item" type="button" (click)="openAmcContracts()">
+          <span class="menu-item-icon" aria-hidden="true">◷</span>AMC contracts
+        </button>
+        <button class="menu-item" type="button" (click)="navigate('amc-services')">
+          <span class="menu-item-icon" aria-hidden="true">⚒</span>AMC services
+        </button>
+      </div>
+
+      <div class="menu-section">
+        <span class="menu-section-label">MANAGEMENT</span>
+        <button class="menu-item" type="button" (click)="openOperations('stock')">
+          <span class="menu-item-icon" aria-hidden="true">▤</span>Inventory
+        </button>
+        <button class="menu-item" type="button" (click)="openOperations('quotations')">
+          <span class="menu-item-icon" aria-hidden="true">▧</span>Quotations
+        </button>
+        <button class="menu-item" type="button" (click)="openOperations('invoices')">
+          <span class="menu-item-icon" aria-hidden="true">▣</span>Invoices
+        </button>
+        <button class="menu-item" type="button" (click)="openOperations('payments')">
+          <span class="menu-item-icon" aria-hidden="true">↗</span>Payments
+        </button>
+        <button class="menu-item" type="button" (click)="openOperations('customers')">
+          <span class="menu-item-icon" aria-hidden="true">♙</span>Customers
+        </button>
+        <button
+          class="menu-item"
+          [class.active]="view() === 'contractors'"
+          type="button"
+          (click)="navigate('contractors')"
+        >
+          <span class="menu-item-icon" aria-hidden="true">♙</span>Contractors
+        </button>
+        <button class="menu-item" type="button" (click)="navigate('activity-log')">
+          <span class="menu-item-icon" aria-hidden="true">◷</span>Activity log
+        </button>
+      </div>
+    </nav>
+
+    <main class="dashboard">
+      <section class="welcome">
+        <p class="eyebrow">ELEVATOR OPERATIONS</p>
+        <h1>Welcome, {{ auth.user()?.fullName ?? 'User' }} <span aria-hidden="true">👋</span></h1>
+        <p class="welcome-copy">Here’s what’s happening with your elevators today.</p>
+      </section>
+
+      @if (dashboardError()) {
+        <p class="empty-state" role="alert">{{ dashboardError() }}</p>
+      }
+
+      <section class="metric-grid" aria-label="Elevator overview">
+        @for (metric of metrics(); track metric.label) {
+          <article
+            class="metric-card"
+            [class.metric-card-action]="
+              metric.label === 'Total Projects' ||
+              metric.label === 'Projects In Progress' ||
+              metric.label === 'Total Elevators' ||
+              metric.label === 'Active AMC Elevators' ||
+              metric.label === 'Non-AMC Services' ||
+              metric.label === 'Upcoming AMC Services'
+            "
+            [attr.role]="
+              metric.label === 'Total Projects' ||
+              metric.label === 'Projects In Progress' ||
+              metric.label === 'Total Elevators' ||
+              metric.label === 'Active AMC Elevators' ||
+              metric.label === 'Non-AMC Services' ||
+              metric.label === 'Upcoming AMC Services'
+                ? 'button'
+                : null
+            "
+            [attr.tabindex]="
+              metric.label === 'Total Projects' ||
+              metric.label === 'Projects In Progress' ||
+              metric.label === 'Total Elevators' ||
+              metric.label === 'Active AMC Elevators' ||
+              metric.label === 'Non-AMC Services' ||
+              metric.label === 'Upcoming AMC Services'
+                ? 0
+                : null
+            "
+            [attr.aria-label]="
+              metric.label === 'Total Projects'
+                ? 'Open projects'
+                : metric.label === 'Projects In Progress'
+                  ? 'Open projects in progress'
+                  : metric.label === 'Total Elevators'
+                    ? 'Open elevators'
+                    : metric.label === 'Active AMC Elevators'
+                      ? 'Open active AMC elevators'
+                      : metric.label === 'Non-AMC Services'
+                        ? 'Open non-AMC services'
+                        : metric.label === 'Upcoming AMC Services'
+                          ? 'Open upcoming AMC services'
+                          : null
+            "
+            (click)="openMetric(metric.label)"
+            (keydown.enter)="openMetric(metric.label)"
+            (keydown.space)="openMetric(metric.label); $event.preventDefault()"
+          >
+            <span class="metric-icon" [class]="metric.color" aria-hidden="true">{{
+              metric.icon
+            }}</span>
+            <div class="metric-content">
+              <p>{{ metric.label }}</p>
+              <strong>{{ metric.value }}</strong>
+              <small [class]="metric.noteColor">{{ metric.note }}</small>
+            </div>
+            <span class="metric-trend" aria-hidden="true">↗</span>
+          </article>
+        }
+      </section>
+
+      <section class="content-section quick-section">
+        <div class="section-heading">
+          <div>
+            <h2>Quick Actions</h2>
+            <p>Get things done faster</p>
+          </div>
+          <button class="text-button" type="button" (click)="notify('All actions are shown below')">
+            View All <span aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="action-grid">
+          @for (action of actions; track action.label) {
+            <button
+              class="action-button"
+              type="button"
+              (click)="
+                action.label === 'Create Inventory'
+                  ? openOperations('stock')
+                  : action.label === 'Create Quotation'
+                    ? openOperations('quotations')
+                    : action.label === 'AMC Elevators'
+                      ? openAmcContracts()
+                      : action.label === 'Log Service Call'
+                        ? navigate('service-call-create')
+                        : notify(action.message)
+              "
+            >
+              <span class="action-icon" [class]="action.color" aria-hidden="true">{{
+                action.icon
+              }}</span>
+              <span>{{ action.label }}</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="content-section projects-section">
+        <div class="section-heading">
+          <div>
+            <h2>Projects In Progress</h2>
+            <p>Active projects</p>
+          </div>
+          <button class="text-button" type="button" (click)="navigate('projects')">
+            View All <span aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="service-list">
+          @for (project of projectsInProgressList(); track project.id) {
+            <article class="service-row">
+              <span class="building-icon" aria-hidden="true">▣</span>
+              <div class="service-info">
+                <strong>{{ project.name }}</strong>
+                <small>{{ project.site }}</small>
+              </div>
+              <span class="priority">{{ project.status }}</span>
+              <span class="row-arrow" aria-hidden="true">›</span>
+            </article>
+          } @empty {
+            <p class="empty-state">No projects in progress.</p>
+          }
+        </div>
+      </section>
+
+      <section class="content-section service-section">
+        <div class="section-heading">
+          <div>
+            <h2>Today’s Service</h2>
+            <p>Latest service calls</p>
+          </div>
+          <button
+            class="text-button"
+            type="button"
+            (click)="showAllService.update((value) => !value)"
+          >
+            {{ showAllService() ? 'Show Less' : 'View All' }} <span aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="service-list">
+          @for (service of visibleServices(); track service.building) {
+            <article class="service-row">
+              <span class="building-icon" aria-hidden="true">⌂</span>
+              <div class="service-info">
+                <strong>{{ service.building }}</strong>
+                <small>{{ service.details }}</small>
+              </div>
+              <span class="priority" [class]="service.priorityClass">{{ service.priority }}</span>
+              <span class="row-arrow" aria-hidden="true">›</span>
+            </article>
+          } @empty {
+            <p class="empty-state">No recent service calls.</p>
+          }
+        </div>
+      </section>
+
+      <section class="content-section complaint-preview-section">
+        <div class="section-heading">
+          <div>
+            <h2>Customer Complaints (AMC)</h2>
+            <p>Latest customer complaints</p>
+          </div>
+          <button class="text-button" type="button" (click)="navigate('complaints')">
+            View All <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div class="complaint-preview-list">
+          @for (complaint of complaintPreview(); track complaint.id) {
+            <button
+              class="complaint-preview-card"
+              type="button"
+              (click)="navigate('complaints')"
+            >
+              <span class="preview-title">{{ complaint.title }}</span>
+              <span class="preview-description">{{ complaint.description }}</span>
+              <span class="preview-status">{{ complaint.status }}</span>
+            </button>
+          } @empty {
+            <p class="empty-state">No recent customer complaints.</p>
+          }
+        </div>
+      </section>
+    </main>
+
+    @if (toast()) {
+      <div class="toast" role="status">{{ toast() }}</div>
+    }
+  </div>
+}
+
+@if (auth.isAuthenticated() && view() !== 'login' && !isCustomer() && !isContractor()) {
+  @if (isTechnician()) {
+    <nav class="global-bottom-nav" aria-label="Technician navigation">
+      <button
+        class="global-nav-item"
+        [class.active]="view() === 'complaints'"
+        [attr.aria-current]="view() === 'complaints' ? 'page' : null"
+        type="button"
+        (click)="navigate('complaints')"
+        aria-label="My assigned tasks"
+      >
+        <span aria-hidden="true">⚒</span><small>My Tasks</small>
+      </button>
+      <button
+        class="global-nav-item"
+        [class.active]="view() === 'amc-services'"
+        type="button"
+        (click)="navigate('amc-services')"
+        aria-label="AMC service visits"
+      >
+        <span aria-hidden="true">◷</span><small>AMC</small>
+      </button>
+      <button class="global-nav-item" type="button" (click)="signOut()" aria-label="Sign out">
+        <span aria-hidden="true">↪</span><small>Sign out</small>
+      </button>
+    </nav>
+  } @else {
+    @if (moreOpen()) {
+      <button
+        class="global-more-dismiss"
+        type="button"
+        aria-label="Close more navigation"
+        (click)="moreOpen.set(false)"
+      ></button>
+      <nav class="global-more-panel" aria-label="More navigation">
+        <button type="button" (click)="navigate('elevators')">Elevators</button>
+        <button type="button" (click)="navigate('service-call')">Service calls</button>
+        <button type="button" (click)="navigate('complaints')">Customer complaints</button>
+        <button type="button" (click)="openAmcContracts()">AMC contracts</button>
+        <button type="button" (click)="navigate('amc-services')">AMC services</button>
+        <button type="button" (click)="openOperations('quotations')">Quotations</button>
+        <button type="button" (click)="openOperations('invoices')">Invoices</button>
+        <button type="button" (click)="openOperations('payments')">Payments</button>
+        <button type="button" (click)="openOperations('customers')">Customers</button>
+        <button type="button" (click)="navigate('contractors')">Contractors</button>
+        <button type="button" (click)="navigate('activity-log')">Activity log</button>
+        <button type="button" (click)="navigate('complaints')">Complaints</button>
+        <button type="button" (click)="signOut()">Sign out</button>
+      </nav>
+    }
+
+    <nav class="global-bottom-nav" aria-label="Bottom navigation">
+      <button
+        class="global-nav-item"
+        [class.active]="view() === 'dashboard'"
+        [attr.aria-current]="view() === 'dashboard' ? 'page' : null"
+        type="button"
+        (click)="navigate('dashboard')"
+        aria-label="Home"
+      >
+        <span aria-hidden="true">⌂</span><small>Home</small>
+      </button>
+      <button
+        class="global-nav-item"
+        [class.active]="view() === 'projects'"
+        [attr.aria-current]="view() === 'projects' ? 'page' : null"
+        type="button"
+        (click)="navigate('projects')"
+        aria-label="Projects"
+      >
+        <span aria-hidden="true">▣</span><small>Projects</small>
+      </button>
+      <button
+        class="global-nav-item"
+        [class.active]="view() === 'technicians'"
+        [attr.aria-current]="view() === 'technicians' ? 'page' : null"
+        type="button"
+        (click)="navigate('technicians')"
+        aria-label="Technicians"
+      >
+        <span aria-hidden="true">♙</span><small>Technicians</small>
+      </button>
+      <button
+        class="global-nav-item"
+        [class.active]="view() === 'operations' && operationsPage() === 'stock'"
+        [attr.aria-current]="
+          view() === 'operations' && operationsPage() === 'stock' ? 'page' : null
+        "
+        type="button"
+        (click)="openOperations('stock')"
+        aria-label="Inventory"
+      >
+        <span aria-hidden="true">▤</span><small>Inventory</small>
+      </button>
+      <button
+        class="global-nav-item"
+        [class.active]="moreOpen() || isMoreView()"
+        [attr.aria-current]="isMoreView() ? 'page' : null"
+        [attr.aria-expanded]="moreOpen()"
+        type="button"
+        (click)="moreOpen.update((open) => !open)"
+        aria-label="More navigation options"
+      >
+        <span aria-hidden="true">•••</span><small>More</small>
+      </button>
+    </nav>
+  }
+}
+
+<router-outlet />

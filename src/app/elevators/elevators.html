@@ -1,0 +1,382 @@
+<div class="elevators-page">
+  <header class="elevators-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to dashboard"
+      (click)="dashboard.emit()"
+    >
+      ‹
+    </button>
+    <h1>Elevators</h1>
+    <button
+      class="edit-button"
+      type="button"
+      aria-label="Edit building"
+      (click)="showToast('Building details selected')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </svg>
+    </button>
+  </header>
+
+  <main class="elevators-content">
+    @if (error()) {
+      <p class="empty-state" role="alert">{{ error() }}</p>
+    }
+    <section class="elevator-list" aria-label="Elevators">
+      @for (elevator of visibleElevators(); track elevator.id) {
+        @if (amcOnly()) {
+          <button
+            class="elevator-card amc-elevator-card"
+            type="button"
+            [disabled]="!canManageElevators()"
+            [attr.aria-label]="'View AMC details for ' + elevator.name"
+            (click)="openAmcDetails(elevator)"
+          >
+            <span class="elevator-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 21h16M6 21V4h12v17M9 8h2m2 0h2m-6 4h2m2 0h2m-6 4h2m2 0h2" />
+              </svg>
+            </span>
+            <span class="elevator-details">
+              <strong
+                >{{ elevator.name }} <small>{{ elevator.projectName }}</small></strong
+              >
+              <span>{{ elevator.type }} · Capacity: {{ elevator.capacity }} Person</span>
+              <span>AMC: Active · Installation: {{ elevator.installationDate || 'Not set' }}</span>
+              <span class="amc-card-link">View AMC details ›</span>
+            </span>
+          </button>
+        } @else {
+          <article class="elevator-card">
+            <span class="elevator-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 21h16M6 21V4h12v17M9 8h2m2 0h2m-6 4h2m2 0h2m-6 4h2m2 0h2" />
+              </svg>
+            </span>
+            <div class="elevator-details">
+              <h2>
+                {{ elevator.name }} <small>{{ elevator.projectName }}</small>
+              </h2>
+              <p>{{ elevator.type }}</p>
+              <p>Capacity: {{ elevator.capacity }} Person</p>
+              <p>
+                Status:
+                <span
+                  class="elevator-status"
+                  [class.in-progress]="displayStatus(elevator.status) === 'In Progress'"
+                  [class.operational]="displayStatus(elevator.status) === 'Operational'"
+                  [class.maintenance]="displayStatus(elevator.status) === 'Under Maintenance'"
+                >
+                  {{ displayStatus(elevator.status) }}
+                </span>
+              </p>
+              <p>Installation date: {{ elevator.installationDate || 'Not set' }}</p>
+              <p>
+                Installation status: {{ displayInstallationStatus(elevator.installationStatus) }}
+              </p>
+              <p>AMC: {{ isInstallationComplete(elevator) ? 'Active' : 'Not started' }}</p>
+              @if (canManageElevators()) {
+                <button
+                  class="installation-action"
+                  type="button"
+                  (click)="openInstallationForm(elevator)"
+                >
+                  {{
+                    isInstallationComplete(elevator)
+                      ? 'View and update AMC'
+                      : 'Mark installation complete'
+                  }}
+                </button>
+              }
+            </div>
+            <span class="card-arrow" aria-hidden="true">›</span>
+          </article>
+        }
+      } @empty {
+        <p class="empty-state">
+          {{ amcOnly() ? 'No elevators are currently under AMC.' : 'No elevators found.' }}
+        </p>
+      }
+    </section>
+
+    @if (!amcOnly()) {
+      <button class="add-elevator-button" type="button" (click)="addFormOpen.set(true)">
+        <span aria-hidden="true">+</span>
+        Add Elevator
+      </button>
+    }
+  </main>
+
+  @if (addFormOpen()) {
+    <div class="modal-backdrop" (click)="addFormOpen.set(false)">
+      <section
+        class="add-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-elevator-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="add-elevator-title">Add elevator</h2>
+        <form
+          (submit)="
+            addElevator(
+              $event,
+              nameInput.value,
+              typeInput.value,
+              capacityInput.value,
+              dateInput.value,
+              projectInput.value
+            )
+          "
+        >
+          <label>
+            Elevator name
+            <input #nameInput name="name" placeholder="Lift E-04" required />
+          </label>
+          <label>
+            Elevator type
+            <input #typeInput name="type" value="Passenger Elevator" required />
+          </label>
+          <label>
+            Capacity (persons)
+            <input #capacityInput name="capacity" type="number" min="1" step="1" required />
+          </label>
+          <label>
+            Installation date
+            <input #dateInput name="installationDate" type="date" />
+          </label>
+          <label>
+            Project
+            <select #projectInput name="projectId" required>
+              <option value="" disabled selected>Select a project</option>
+              @for (project of projects(); track project.id) {
+                <option [value]="project.id">{{ project.name }}</option>
+              }
+            </select>
+          </label>
+          <div class="dialog-actions">
+            <button class="cancel-button" type="button" (click)="addFormOpen.set(false)">
+              Cancel
+            </button>
+            <button class="save-button" type="submit">Add elevator</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (selectedElevator(); as elevator) {
+    @if (amcOnly() || isInstallationComplete(elevator)) {
+      <div class="modal-backdrop" (click)="closeInstallationForm()">
+        <section
+          class="add-dialog amc-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="amc-details-title"
+          (click)="$event.stopPropagation()"
+        >
+          <h2 id="amc-details-title">AMC details · {{ elevator.name }}</h2>
+          <p class="amc-note">{{ elevator.projectName }} · {{ elevator.type }}</p>
+          <dl class="amc-summary">
+            <div>
+              <dt>Customer</dt>
+              <dd>{{ elevator.customerName || 'Not recorded' }}</dd>
+            </div>
+            <div>
+              <dt>Site</dt>
+              <dd>{{ elevator.projectSite || 'Not recorded' }}</dd>
+            </div>
+            <div>
+              <dt>Capacity</dt>
+              <dd>{{ elevator.capacity || 'Not recorded' }} persons</dd>
+            </div>
+            <div>
+              <dt>Elevator status</dt>
+              <dd>{{ displayStatus(elevator.status) }}</dd>
+            </div>
+            <div>
+              <dt>Installation</dt>
+              <dd>
+                {{ displayInstallationStatus(elevator.installationStatus) }}
+                · {{ elevator.installationDate || 'Date not recorded' }}
+              </dd>
+            </div>
+          </dl>
+          @if (amcLoading()) {
+            <p class="amc-note" role="status">Loading AMC and invoice details…</p>
+          }
+          @if (amcError() && !amcDetails()) {
+            <p class="form-error" role="alert">{{ amcError() }}</p>
+          }
+          @if (amcDetails(); as details) {
+            <dl class="amc-summary">
+              <div>
+                <dt>Contract</dt>
+                <dd>{{ details.contract.contractNumber }}</dd>
+              </div>
+              <div>
+                <dt>AMC status</dt>
+                <dd>{{ details.contract.status }}</dd>
+              </div>
+              <div>
+                <dt>Invoice</dt>
+                <dd>
+                  {{ details.invoice?.invoiceNumber || 'Not generated' }}
+                  · {{ displayInvoiceStatus(details.invoice?.status) }}
+                </dd>
+              </div>
+            </dl>
+            <section class="amc-balance" aria-label="AMC invoice balance">
+              <div>
+                <span>Invoice amount</span><strong>{{ formatAmount(amcInvoiceAmount()) }}</strong>
+              </div>
+              <div>
+                <span>Paid</span><strong>{{ formatAmount(amcPaidAmount()) }}</strong>
+              </div>
+              <div>
+                <span>Remaining</span>
+                <strong>{{ formatAmount(amcRemainingAmount()) }}</strong>
+              </div>
+            </section>
+            <section class="amc-payments" aria-labelledby="amc-payments-title">
+              <h3 id="amc-payments-title">Payment history</h3>
+              @if (details.payments.length) {
+                <ul>
+                  @for (payment of details.payments; track payment.id) {
+                    <li>
+                      <span>
+                        {{ payment.paidDate || 'Date not recorded' }}
+                        · {{ payment.method || 'Payment' }}
+                      </span>
+                      <strong>{{ formatAmount(payment.amount) }}</strong>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="amc-note">No payments recorded for this invoice.</p>
+              }
+            </section>
+            <form #billingForm (submit)="updateAmcBilling($event, billingForm)">
+              <label>
+                AMC start date
+                <input
+                  name="startDate"
+                  type="date"
+                  [value]="details.contract.startDate"
+                  [disabled]="amcSaving()"
+                  required
+                />
+              </label>
+              <label>
+                AMC end date
+                <input
+                  name="endDate"
+                  type="date"
+                  [value]="details.contract.endDate"
+                  [disabled]="amcSaving()"
+                  required
+                />
+              </label>
+              <label>
+                Invoice amount (INR)
+                <input
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  [value]="details.invoice?.amount ?? details.contract.amount"
+                  [readOnly]="amcPaidAmount() > 0"
+                  [disabled]="amcSaving()"
+                  required
+                />
+              </label>
+              @if (amcPaidAmount() > 0) {
+                <p class="amc-note">
+                  Invoice amount is locked because a payment has been recorded.
+                </p>
+              }
+              @if (amcError()) {
+                <p class="form-error" role="alert">{{ amcError() }}</p>
+              }
+              <div class="dialog-actions">
+                <button
+                  class="cancel-button"
+                  type="button"
+                  [disabled]="amcSaving()"
+                  (click)="closeInstallationForm()"
+                >
+                  Close
+                </button>
+                <button class="save-button" type="submit" [disabled]="amcSaving() || amcLoading()">
+                  {{ amcSaving() ? 'Saving…' : 'Save dates and generate invoice' }}
+                </button>
+              </div>
+            </form>
+          }
+          @if (amcLoading() || (amcError() && !amcDetails())) {
+            <div class="dialog-actions">
+              <button
+                class="cancel-button"
+                type="button"
+                [disabled]="amcLoading()"
+                (click)="closeInstallationForm()"
+              >
+                Close
+              </button>
+            </div>
+          }
+        </section>
+      </div>
+    } @else {
+      <div class="modal-backdrop" (click)="closeInstallationForm()">
+        <section
+          class="add-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="installation-complete-title"
+          (click)="$event.stopPropagation()"
+        >
+          <h2 id="installation-complete-title">Complete installation</h2>
+          <p class="amc-note">
+            Completing this installation will add {{ elevator.name }} to AMC without changing its
+            operational status.
+          </p>
+          <form #installationForm (submit)="completeInstallation($event, installationForm)">
+            <label>
+              AMC start date
+              <input name="amcStartDate" type="date" required />
+            </label>
+            <label>
+              AMC end date
+              <input name="amcEndDate" type="date" required />
+            </label>
+            @if (installationError()) {
+              <p class="form-error" role="alert">{{ installationError() }}</p>
+            }
+            <div class="dialog-actions">
+              <button
+                class="cancel-button"
+                type="button"
+                [disabled]="installationSaving()"
+                (click)="closeInstallationForm()"
+              >
+                Cancel
+              </button>
+              <button class="save-button" type="submit" [disabled]="installationSaving()">
+                {{ installationSaving() ? 'Saving…' : 'Save AMC' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    }
+  }
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+</div>

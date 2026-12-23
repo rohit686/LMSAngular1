@@ -1,0 +1,288 @@
+<div class="projects-page">
+  <header class="projects-header">
+    <button
+      class="back-button"
+      type="button"
+      aria-label="Back to dashboard"
+      (click)="dashboard.emit()"
+    >
+      ‹
+    </button>
+    <h1>Projects</h1>
+    <button
+      class="notification-button"
+      type="button"
+      aria-label="Notifications"
+      (click)="showToast('You’re all caught up!')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </svg>
+      <i></i>
+    </button>
+  </header>
+
+  <main class="projects-content">
+    @if (error()) {
+      <p class="empty-state" role="alert">{{ error() }}</p>
+    }
+
+    <div class="status-tabs" role="group" aria-label="Filter projects by status">
+      @for (status of statuses; track status) {
+        <button
+          type="button"
+          [class.active]="selectedStatus() === status"
+          [attr.aria-pressed]="selectedStatus() === status"
+          (click)="selectedStatus.set(status)"
+        >
+          {{ status }}
+        </button>
+      }
+    </div>
+
+    <label class="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Search projects..."
+        aria-label="Search projects"
+        (input)="onSearch($event)"
+      />
+    </label>
+
+    <section class="project-list" aria-label="Projects">
+      @for (project of filteredProjects(); track project.name) {
+        <article
+          class="project-card"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'View project details for ' + project.name"
+          (click)="openProject(project)"
+          (keydown.enter)="openProject(project)"
+          (keydown.space)="openProject(project); $event.preventDefault()"
+        >
+          <span class="building-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4 21h16M6 21V5h12v16M9 8h2m2 0h2m-6 4h2m2 0h2m-6 4h2m2 0h2m-3-8v1m0 3v1m0 3v1"
+              />
+            </svg>
+          </span>
+          <div class="project-details">
+            <h2>{{ project.name }}</h2>
+            <p>{{ project.site }}</p>
+            <small>{{ project.elevators }} Elevators</small>
+          </div>
+          <span
+            class="status-badge"
+            [class.in-progress]="project.status === 'In Progress'"
+            [class.completed]="project.status === 'Completed'"
+            [class.on-hold]="project.status === 'On Hold'"
+          >
+            {{ project.status }}
+          </span>
+        </article>
+      } @empty {
+        <p class="empty-state">No projects match your search or filter.</p>
+      }
+    </section>
+  </main>
+
+  <button class="add-button" type="button" aria-label="Add project" (click)="openAddForm()">
+    <span aria-hidden="true">+</span>
+  </button>
+
+  @if (addFormOpen()) {
+    <div class="modal-backdrop" (click)="closeAddForm()">
+      <section
+        class="add-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-project-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="add-project-title">Add project</h2>
+        <form #projectForm (submit)="addProject($event, projectForm)">
+          <label>
+            Project name
+            <input #nameInput name="name" required />
+          </label>
+          <label>
+            Location
+            <input #locationInput name="location" required />
+          </label>
+
+          @if (customerMode() === 'existing') {
+            <label>
+              Customer
+              <select
+                name="customerId"
+                required
+                [value]="selectedCustomerId()"
+                (change)="onCustomerChange($event)"
+              >
+                <option value="" disabled>Select a customer</option>
+                @for (customer of customers(); track customer.id) {
+                  <option [value]="customer.id">{{ customer.name }}</option>
+                }
+              </select>
+            </label>
+            <button
+              class="inline-option"
+              type="button"
+              (click)="customerMode.set('new'); selectedCustomerId.set('')"
+            >
+              Add a new customer
+            </button>
+          } @else {
+            <h3 class="form-section-title">Customer details</h3>
+            <label>
+              Customer name
+              <input name="newCustomerName" required />
+            </label>
+            <label>
+              Company
+              <input name="newCustomerCompany" />
+            </label>
+            <label>
+              Email
+              <input name="newCustomerEmail" type="email" />
+            </label>
+            <label>
+              Location
+              <input name="newCustomerAddress" required />
+            </label>
+            <label>
+              Phone
+              <input name="newCustomerPhone" type="tel" required />
+            </label>
+            @if (customers().length) {
+              <button class="inline-option" type="button" (click)="customerMode.set('existing')">
+                Choose an existing customer
+              </button>
+            }
+          }
+
+          <label class="checkbox-field">
+            <input
+              name="includeElevator"
+              type="checkbox"
+              value="true"
+              [checked]="includeElevator()"
+              (change)="onElevatorToggle($event)"
+            />
+            Add elevator details now
+          </label>
+          @if (includeElevator()) {
+            <h3 class="form-section-title">Elevator details</h3>
+            <label>
+              Elevator name
+              <input name="elevatorName" required />
+            </label>
+            <label>
+              Elevator type
+              <input name="elevatorType" value="Passenger Elevator" required />
+            </label>
+            <label>
+              Capacity (persons)
+              <input name="elevatorCapacity" type="number" min="1" step="1" required />
+            </label>
+            <label>
+              Installation date
+              <input name="installationDate" type="date" />
+            </label>
+          }
+
+          <div class="dialog-actions">
+            <button
+              class="cancel-button"
+              type="button"
+              [disabled]="saving()"
+              (click)="closeAddForm()"
+            >
+              Cancel
+            </button>
+            <button class="save-button" type="submit" [disabled]="saving()">Add project</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (selectedProject(); as project) {
+    <div class="modal-backdrop" (click)="closeProject()">
+      <section
+        class="add-dialog project-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-details-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="project-details-title">{{ project.name }}</h2>
+        <dl class="project-summary">
+          <div>
+            <dt>Site</dt>
+            <dd>{{ project.site }}</dd>
+          </div>
+          <div>
+            <dt>Customer</dt>
+            <dd>{{ projectCustomerName(project) }}</dd>
+          </div>
+          <div>
+            <dt>Elevators</dt>
+            <dd>{{ project.elevators }}</dd>
+          </div>
+          <div>
+            <dt>Current status</dt>
+            <dd>{{ project.status }}</dd>
+          </div>
+        </dl>
+
+        @if (canManageProjects()) {
+          <form (submit)="updateProjectStatus($event)">
+            <label>
+              Project status
+              <select
+                name="status"
+                [value]="projectStatus()"
+                (change)="onProjectStatusChange($event)"
+              >
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="ON_HOLD">On Hold</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </label>
+            @if (statusError()) {
+              <p class="form-error" role="alert">{{ statusError() }}</p>
+            }
+            <div class="dialog-actions">
+              <button
+                class="cancel-button"
+                type="button"
+                [disabled]="statusSaving()"
+                (click)="closeProject()"
+              >
+                Cancel
+              </button>
+              <button class="save-button" type="submit" [disabled]="statusSaving()">
+                {{ statusSaving() ? 'Saving…' : 'Save status' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p class="read-only-note">Only admins can update project status.</p>
+          <div class="dialog-actions">
+            <button class="cancel-button" type="button" (click)="closeProject()">Close</button>
+          </div>
+        }
+      </section>
+    </div>
+  }
+
+  @if (toast()) {
+    <p class="toast" role="status">{{ toast() }}</p>
+  }
+</div>

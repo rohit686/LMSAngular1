@@ -1,0 +1,75 @@
+<section class="media-picker" aria-labelledby="media-picker-title">
+  <h2 id="media-picker-title">Photos and voice notes</h2>
+  <p class="media-info">
+    <small>Photos: up to 5 MB each, max 5 files • Voice notes: up to 10 MB each, max 5 files</small>
+  </p>
+  <div class="media-actions">
+    <label class="file-button">
+      Add photos
+      <input
+        class="photo-input"
+        type="file"
+        accept="image/*"
+        multiple
+        (change)="onPhotosSelected($event)"
+      />
+    </label>
+    <label class="file-button">
+      Add audio
+      <input
+        class="voice-input"
+        type="file"
+        accept="audio/*"
+        multiple
+        (change)="onVoiceNotesSelected($event)"
+      />
+    </label>
+    <button class="record-button" type="button" (click)="toggleRecording()">
+      {{ recording() ? 'Stop recording' : 'Record voice note' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="media-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (recording()) {
+    <p class="recording-status" role="status">Recording…</p>
+  }
+
+  @if (photos().length) {
+    <ul class="attachment-list photo-list" aria-label="Selected photos">
+      @for (photo of photos(); track photo.id) {
+        <li>
+          <img [src]="photo.dataUrl" [alt]="photo.name" />
+          <span>{{ photo.name }}</span>
+          <button
+            type="button"
+            [attr.aria-label]="'Remove photo ' + photo.name"
+            (click)="removePhoto(photo.id)"
+          >
+            ×
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (voiceNotes().length) {
+    <ul class="attachment-list voice-list" aria-label="Selected voice notes">
+      @for (note of voiceNotes(); track note.id) {
+        <li>
+          <span>{{ note.name }}</span>
+          <audio controls [src]="note.dataUrl"></audio>
+          <button
+            type="button"
+            [attr.aria-label]="'Remove voice note ' + note.name"
+            (click)="removeVoiceNote(note.id)"
+          >
+            ×
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

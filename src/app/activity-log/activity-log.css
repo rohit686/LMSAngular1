@@ -1,0 +1,215 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(150deg, #f8faff 0%, #f7f6ff 58%, #f1f8ff 100%);
+}
+
+/* ========== MOBILE FIRST (320px - 639px) ========== */
+.activity-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 68px;
+}
+
+.activity-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+  color: #17243c;
+  background: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid #edf0f6;
+}
+
+.back-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: #344158;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.back-button:active {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #a7b5d5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.activity-header h1 {
+  margin: 0;
+  color: #17243c;
+  font-size: 16px;
+  font-weight: 760;
+}
+
+.activity-content {
+  flex: 1;
+  width: 100%;
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.activity-subtitle {
+  margin: 0 0 16px;
+  color: #69758a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.activity-list {
+  display: grid;
+  gap: 10px;
+}
+
+.activity-entry,
+.activity-state {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #edf0f6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(33, 52, 87, 0.03);
+}
+
+.activity-entry-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.activity-entry-heading strong {
+  color: #17243c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.activity-entry-heading time {
+  color: #69758a;
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.activity-actor,
+.activity-resource {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.activity-actor {
+  color: #69758a;
+}
+
+.activity-resource {
+  color: #17243c;
+  font-weight: 700;
+}
+
+.activity-status {
+  margin: 6px 0 0;
+  color: #16845e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.activity-status.activity-failed,
+.activity-error {
+  color: #b43a40;
+}
+
+.activity-state {
+  color: #69758a;
+  font-size: 12px;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ========== TABLET (640px - 1023px) ========== */
+@media (min-width: 640px) {
+  .activity-page {
+    padding-bottom: 70px;
+  }
+
+  .activity-header {
+    height: 60px;
+  }
+
+  .activity-content {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .activity-entry,
+  .activity-state {
+    padding: 16px;
+  }
+
+  .activity-entry-heading strong {
+    font-size: 13px;
+  }
+
+  .activity-actor,
+  .activity-resource {
+    font-size: 12px;
+  }
+}
+
+/* ========== DESKTOP (1024px+) ========== */
+@media (min-width: 1024px) {
+  .activity-page {
+    padding-bottom: 0;
+  }
+
+  .activity-header {
+    height: 70px;
+  }
+
+  .activity-header h1 {
+    font-size: 18px;
+  }
+
+  .activity-content {
+    max-width: 800px;
+    padding: 24px;
+  }
+}
+
+/* ========== LANDSCAPE MODE ========== */
+@media (orientation: landscape) and (max-height: 500px) {
+  .activity-page {
+    padding-bottom: 50px;
+  }
+
+  .activity-header {
+    height: 48px;
+  }
+
+  .activity-header h1 {
+    font-size: 16px;
+  }
+}

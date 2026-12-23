@@ -1,0 +1,72 @@
+<main class="login-screen">
+  <section class="login-card" aria-labelledby="login-title">
+    <header class="login-brand">
+      <span class="login-mark" aria-hidden="true">LE</span>
+      <h1 id="login-title">Landmark Elevator</h1>
+      <p>Management System</p>
+    </header>
+
+    <form class="login-form" (submit)="signIn($event)">
+      <label class="visually-hidden" for="login-email">Email address</label>
+      <input
+        id="login-email"
+        name="email"
+        type="email"
+        autocomplete="username"
+        placeholder="Email address"
+        aria-label="Email address"
+        required
+        [value]="email()"
+        (input)="updateEmail($event)"
+      />
+
+      <label class="visually-hidden" for="login-password">Password</label>
+      <div class="password-field">
+        <input
+          id="login-password"
+          name="password"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          autocomplete="current-password"
+          placeholder="Password"
+          aria-label="Password"
+          required
+          [value]="password()"
+          (input)="updatePassword($event)"
+        />
+        <button
+          class="password-toggle"
+          type="button"
+          [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          (click)="passwordVisible.update((visible) => !visible)"
+        >
+          {{ passwordVisible() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      <button class="sign-in-button" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Signing in…' : 'Sign In' }}
+      </button>
+    </form>
+
+    <footer class="login-footer">
+      <button type="button" (click)="showRecoveryMessage()">Forgot Password?</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" (click)="showPolicyMessage()">Terms &amp; Privacy</button>
+    </footer>
+
+    <div class="login-theme-control">
+      <label for="application-theme">Color theme</label>
+      <select
+        id="application-theme"
+        aria-label="Application color theme"
+        [value]="theme()"
+        (change)="setTheme($event)"
+      >
+        <option value="blue">Blue &amp; violet</option>
+        <option value="yellow">Light yellow</option>
+      </select>
+    </div>
+
+    <p class="login-message" role="status" aria-live="polite">{{ message() }}</p>
+  </section>
+</main>

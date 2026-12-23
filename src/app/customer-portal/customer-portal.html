@@ -1,0 +1,308 @@
+<main class="customer-portal">
+  <header class="customer-header">
+    <button
+      type="button"
+      class="menu-button"
+      aria-label="Customer home"
+      (click)="goBackHome()"
+    >
+      <span aria-hidden="true">☰</span>
+    </button>
+    <div class="customer-brand">
+      <span class="brand-mark" aria-hidden="true">LE</span>
+      <div>
+        <strong>LANDMARK</strong>
+        <small>ELEVATOR MANAGEMENT SYSTEM</small>
+      </div>
+    </div>
+    <span class="header-spacer" aria-hidden="true"></span>
+  </header>
+
+  @if (loading()) {
+    <p class="customer-loading" role="status">Loading your account…</p>
+  } @else {
+    <section class="customer-content">
+      @if (error()) {
+        <p class="customer-error" role="alert">{{ error() }}</p>
+      }
+
+      @switch (section()) {
+        @case ('home') {
+          <section class="customer-welcome">
+            <h1>Welcome, {{ customer()?.name ?? authNameFallback() }} <span aria-hidden="true">👋</span></h1>
+            <p>Your AMC service portal</p>
+          </section>
+
+          <section class="summary-grid" aria-label="Your account summary">
+            <button type="button" class="summary-card complaints-tile" (click)="navigate('issues')">
+              <span class="tile-icon" aria-hidden="true">▤</span>
+              <span class="tile-copy">
+                <small>My Complaints</small>
+                <strong>{{ complaints().length }}</strong>
+                <small>Total raised</small>
+              </span>
+            </button>
+            <button type="button" class="summary-card amc-tile" (click)="navigate('amc')">
+              <span class="tile-icon" aria-hidden="true">⬡</span>
+              <span class="tile-copy">
+                <small>Active AMC</small>
+                <strong>{{ activeAmcCount() }}</strong>
+                <small>Valid contracts</small>
+              </span>
+            </button>
+            <button type="button" class="summary-card raise-tile" (click)="raiseComplaintFromHome()">
+              <span class="tile-icon" aria-hidden="true">＋</span>
+              <span class="tile-copy">
+                <small>Raise New</small>
+                <strong>Complaint</strong>
+                <small>Tap to submit</small>
+              </span>
+            </button>
+            <button type="button" class="summary-card elevator-tile" (click)="navigate('amc')">
+              <span class="tile-icon" aria-hidden="true">▦</span>
+              <span class="tile-copy">
+                <small>My Elevators</small>
+                <strong>{{ elevators().length }}</strong>
+                <small>Under AMC</small>
+              </span>
+            </button>
+          </section>
+
+          <section class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="quick-action-grid">
+              <button type="button" (click)="raiseComplaintFromHome()">
+                <span class="action-icon raise-action" aria-hidden="true">📝</span>
+                <span>Raise<br />Complaint</span>
+              </button>
+              <button type="button" (click)="navigate('issues')">
+                <span class="action-icon issue-action" aria-hidden="true">▤</span>
+                <span>My<br />Complaints</span>
+              </button>
+              <button type="button" (click)="navigate('amc')">
+                <span class="action-icon amc-action" aria-hidden="true">⬡</span>
+                <span>AMC<br />Details</span>
+              </button>
+              <button type="button" (click)="navigate('profile')">
+                <span class="action-icon profile-action" aria-hidden="true">♙</span>
+                <span>My<br />Profile</span>
+              </button>
+              <button type="button" (click)="navigate('activity')">
+                <span class="action-icon issue-action" aria-hidden="true">◷</span>
+                <span>My<br />Activity</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="recent-section">
+            <div class="section-title-row">
+              <h2>Recent Complaints</h2>
+              <button type="button" (click)="navigate('issues')">View All</button>
+            </div>
+            <div class="complaint-list">
+              @for (complaint of recentComplaints(); track complaint.id) {
+                <article class="complaint-card">
+                  <div class="complaint-card-top">
+                    <strong>{{ complaint.complaintNumber }}</strong>
+                    <span [class]="statusClass(complaint)">{{ statusLabel(complaint) }}</span>
+                  </div>
+                  <h3>{{ complaint.title }}</h3>
+                  <p>{{ complaint.description }}</p>
+                  <small>{{ projectName(complaint.projectId) }} · {{ dateLabel(complaint) }}</small>
+                  @if (complaint.photos?.length) {
+                    <div class="complaint-photos" aria-label="Attached photos">
+                      @for (photo of complaint.photos ?? []; track photo) {
+                        <img [src]="photo" alt="Photo attached to complaint" />
+                      }
+                    </div>
+                  }
+                  @if (complaint.voiceNotes?.length) {
+                    <div class="complaint-voice-notes" aria-label="Attached voice notes">
+                      @for (voiceNote of complaint.voiceNotes ?? []; track voiceNote) {
+                        <audio controls [src]="voiceNote"></audio>
+                      }
+                    </div>
+                  }
+                </article>
+              } @empty {
+                <p class="customer-empty">No complaints yet. Raise a complaint if you need help.</p>
+              }
+            </div>
+          </section>
+        }
+
+        @case ('raise') {
+          <section class="portal-page-heading">
+            <button type="button" class="back-button" (click)="goBackHome()" aria-label="Back to home">‹</button>
+            <div><h1>Raise Complaint</h1><p>Tell us what needs attention</p></div>
+          </section>
+          <form class="complaint-form" (submit)="raiseComplaint($event, titleInput, issueInput)">
+            <label>
+              <span>AMC Project</span>
+              <select name="projectId" required [value]="selectedProjectId()" (change)="selectProject($event)">
+                <option value="" disabled>Select project</option>
+                @for (project of projects(); track project.id) {
+                  <option [value]="project.id">{{ project.name }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>Elevator</span>
+              <select name="elevatorId" required [value]="selectedElevatorId()" (change)="selectElevator($event)">
+                <option value="" disabled>Select elevator</option>
+                @for (elevator of visibleElevators(); track elevator.id) {
+                  <option [value]="elevator.id">{{ elevator.name }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>Issue title</span>
+              <input #titleInput name="title" required maxlength="150" placeholder="Door not closing" />
+            </label>
+            <label>
+              <span>Description</span>
+              <textarea #issueInput name="issue" rows="4" required placeholder="Describe the issue"></textarea>
+            </label>
+            <app-media-attachment-picker
+              (attachmentsChange)="media.set($event)"
+            />
+            <label>
+              <span>Priority</span>
+              <select name="priority" [value]="priority()" (change)="selectPriority($event)">
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+            </label>
+            <button class="submit-complaint" type="submit" [disabled]="saving() || !projects().length">
+              {{ saving() ? 'Submitting…' : 'Submit Complaint' }}
+            </button>
+          </form>
+        }
+
+        @case ('issues') {
+          <section class="portal-page-heading">
+            <button type="button" class="back-button" (click)="goBackHome()" aria-label="Back to home">‹</button>
+            <div><h1>My Complaints</h1><p>Track the status of your service requests</p></div>
+          </section>
+          <div class="complaint-list full-list">
+            @for (complaint of complaints(); track complaint.id) {
+              <article class="complaint-card">
+                <div class="complaint-card-top">
+                  <strong>{{ complaint.complaintNumber }}</strong>
+                  <span [class]="statusClass(complaint)">{{ statusLabel(complaint) }}</span>
+                </div>
+                <h3>{{ complaint.title }}</h3>
+                <p>{{ complaint.description }}</p>
+                <small>{{ projectName(complaint.projectId) }} · {{ elevatorName(complaint.elevatorId) }}</small>
+                @if (complaint.photos?.length) {
+                  <div class="complaint-photos" aria-label="Attached photos">
+                    @for (photo of complaint.photos ?? []; track photo) {
+                      <img [src]="photo" alt="Photo attached to complaint" />
+                    }
+                  </div>
+                }
+                @if (complaint.voiceNotes?.length) {
+                  <div class="complaint-voice-notes" aria-label="Attached voice notes">
+                    @for (voiceNote of complaint.voiceNotes ?? []; track voiceNote) {
+                      <audio controls [src]="voiceNote"></audio>
+                    }
+                  </div>
+                }
+                <time>{{ dateLabel(complaint) }}</time>
+              </article>
+            } @empty {
+              <p class="customer-empty">You have not raised any complaints.</p>
+            }
+          </div>
+          <button type="button" class="primary-button" (click)="raiseComplaintFromHome()">Raise a Complaint</button>
+        }
+
+        @case ('amc') {
+          <section class="portal-page-heading">
+            <button type="button" class="back-button" (click)="goBackHome()" aria-label="Back to home">‹</button>
+            <div><h1>AMC Details</h1><p>Your contracts and covered elevators</p></div>
+          </section>
+          <article class="balance-card">
+            <span>Remaining Balance</span>
+            <strong>{{ formatCurrency(remainingBalance()) }}</strong>
+            <small>Outstanding across your invoices</small>
+          </article>
+          <h2 class="list-heading">My AMC Contracts</h2>
+          <div class="contract-list">
+            @for (contract of amcContracts(); track contract.id) {
+              <article class="contract-card">
+                <div>
+                  <strong>{{ projectName(contract.projectId) }}</strong>
+                  <small>{{ projectSite(contract.projectId) }}</small>
+                  <small>{{ contract.contractNumber }} · {{ contract.startDate }} – {{ contract.endDate }}</small>
+                </div>
+                <span [class.completed]="contract.status !== 'ACTIVE'">
+                  {{ contract.status }}
+                </span>
+                <div class="covered-elevators">
+                  <strong>Covered Elevators</strong>
+                  @for (elevator of elevators(); track elevator.id) {
+                    @if (
+                      contract.elevatorId === elevator.id ||
+                      (!contract.elevatorId && elevator.projectId === contract.projectId)
+                    ) {
+                      <small>{{ elevator.name }} · {{ elevator.type || 'Elevator' }}</small>
+                    }
+                  }
+                </div>
+              </article>
+            } @empty {
+              <p class="customer-empty">No AMC contracts are linked to your account.</p>
+            }
+          </div>
+        }
+
+        @case ('profile') {
+          <section class="portal-page-heading">
+            <button type="button" class="back-button" (click)="goBackHome()" aria-label="Back to home">‹</button>
+            <div><h1>My Profile</h1><p>Your account information</p></div>
+          </section>
+          <article class="profile-card">
+            <span class="profile-avatar" aria-hidden="true">♙</span>
+            <h2>{{ customer()?.name ?? authNameFallback() }}</h2>
+            @if (customer()?.company) { <p>{{ customer()?.company }}</p> }
+            <dl>
+              <div><dt>Email</dt><dd>{{ customer()?.email || '—' }}</dd></div>
+              <div><dt>Phone</dt><dd>{{ customer()?.phone || '—' }}</dd></div>
+              <div><dt>Address</dt><dd>{{ customer()?.address || '—' }}</dd></div>
+            </dl>
+            <button type="button" class="sign-out-button" (click)="signOutRequested.emit()">Sign out</button>
+          </article>
+        }
+
+        @case ('activity') {
+          <app-activity-log />
+        }
+      }
+    </section>
+  }
+
+  @if (!loading()) {
+    <nav class="customer-bottom-nav" aria-label="Customer navigation">
+      <button type="button" [class.active]="section() === 'home'" (click)="navigate('home')">
+        <span aria-hidden="true">⌂</span><small>Home</small>
+      </button>
+      <button type="button" [class.active]="section() === 'raise'" (click)="raiseComplaintFromHome()">
+        <span aria-hidden="true">📝</span><small>Raise</small>
+      </button>
+      <button type="button" [class.active]="section() === 'issues'" (click)="navigate('issues')">
+        <span aria-hidden="true">▤</span><small>My Issues</small>
+      </button>
+      <button type="button" [class.active]="section() === 'amc'" (click)="navigate('amc')">
+        <span aria-hidden="true">⬡</span><small>AMC</small>
+      </button>
+      <button type="button" [class.active]="section() === 'profile'" (click)="navigate('profile')">
+        <span aria-hidden="true">♙</span><small>Profile</small>
+      </button>
+      <button type="button" [class.active]="section() === 'activity'" (click)="navigate('activity')">
+        <span aria-hidden="true">◷</span><small>Activity</small>
+      </button>
+    </nav>
+  }
+</main>

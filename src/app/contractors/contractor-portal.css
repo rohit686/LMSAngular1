@@ -1,0 +1,377 @@
+:host { display: block; min-height: 100vh; background: linear-gradient(150deg, #f8faff 0%, #f7f6ff 58%, #f1f8ff 100%); }
+
+/* ========== MOBILE FIRST (320px - 639px) ========== */
+.portal-header {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+  color: #17243c;
+  background: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid #edf0f6;
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #a7b5d5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.portal-brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sign-out-button {
+  min-height: 40px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  border: 1px solid #e9edf4;
+  border-radius: 8px;
+  color: #315cc4;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sign-out-button:hover {
+  background-color: #f8faff;
+  border-color: #cbd6eb;
+}
+
+.portal-content {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.project-selector-card,
+.project-heading,
+.workspace-card,
+.empty-card {
+  padding: 16px;
+  border: 1px solid #edf0f6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(23, 36, 60, 0.04);
+}
+
+.project-selector-card {
+  display: grid;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+.project-selector-card h2,
+.project-heading h2,
+.workspace-card h2,
+.empty-card h2 {
+  margin: 0;
+  color: #17243c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.project-selector-card select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e9edf4;
+  border-radius: 8px;
+  color: #17243c;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.project-selector-card select:focus {
+  outline: none;
+  border-color: #315cc4;
+  box-shadow: 0 0 0 3px rgba(49, 92, 196, 0.1);
+}
+
+.project-heading {
+  display: grid;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #69758a;
+}
+
+.project-heading h2 {
+  font-size: 15px;
+}
+
+.project-status,
+.report-status {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: #244a9d;
+  background: #eaf0ff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.workspace-card {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.section-heading h2 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #17243c;
+}
+
+.report-list {
+  display: grid;
+  gap: 10px;
+}
+
+.report-entry time,
+.empty-copy,
+.report-heading time {
+  color: #69758a;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.workspace-form {
+  display: grid;
+  gap: 10px;
+}
+
+.workspace-form label {
+  display: grid;
+  gap: 6px;
+  color: #344158;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-form input,
+.workspace-form select,
+.workspace-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e9edf4;
+  border-radius: 8px;
+  color: #17243c;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.workspace-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.workspace-form input:focus,
+.workspace-form select:focus,
+.workspace-form textarea:focus {
+  outline: none;
+  border-color: #315cc4;
+  box-shadow: 0 0 0 3px rgba(49, 92, 196, 0.1);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.primary-button {
+  min-height: 44px;
+  justify-self: start;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(115deg, #315cc4, #7458cf);
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(49, 92, 196, 0.18);
+  transition: all 0.2s;
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.report-entry {
+  padding: 12px;
+  border: 1px solid #edf0f6;
+  border-radius: 8px;
+  background: #f8faff;
+}
+
+.report-photos,
+.report-voice-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-photos img {
+  width: 70px;
+  height: 70px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.report-voice-notes audio {
+  width: min(100%, 280px);
+  height: 32px;
+}
+
+.report-heading,
+.report-heading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.report-heading strong {
+  color: #17243c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.report-entry p {
+  margin: 8px 0 0;
+  color: #59667b;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.report-status {
+  padding: 4px 10px;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.notice,
+.empty-card {
+  margin: 0;
+}
+
+.notice {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.notice.error {
+  color: #a52531;
+  background: #ffe8ea;
+}
+
+.notice.success {
+  color: #16704f;
+  background: #dcf8ed;
+}
+
+.empty-card,
+.empty-copy {
+  color: #69758a;
+  font-size: 12px;
+}
+
+.empty-copy {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ========== TABLET (640px - 1023px) ========== */
+@media (min-width: 640px) {
+  .portal-header {
+    min-height: 70px;
+  }
+
+  .portal-content {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ========== DESKTOP (1024px - 1439px) ========== */
+@media (min-width: 1024px) {
+  .portal-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ========== LANDSCAPE MODE ========== */
+@media (orientation: landscape) and (max-height: 500px) {
+  .portal-header {
+    min-height: 50px;
+  }
+}

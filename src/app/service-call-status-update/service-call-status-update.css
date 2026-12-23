@@ -1,0 +1,505 @@
+:host { display: block; min-height: 100vh; }
+
+/* ========== MOBILE FIRST (320px - 639px) ========== */
+.status-update-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 68px;
+  background: linear-gradient(150deg, #f8faff 0%, #f7f6ff 58%, #f1f8ff 100%);
+}
+
+.status-update-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+  border-bottom: 1px solid #edf0f6;
+  background: rgb(255 255 255 / 96%);
+}
+
+.status-update-header h1 {
+  margin: 0;
+  color: #17243c;
+  font-size: 16px;
+  font-weight: 760;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back-button, .header-spacer {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.back-button {
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #344158;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.back-button:active {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.status-update-content {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+
+.status-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #edf0f6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(33, 52, 87, 0.03);
+}
+
+.call-number {
+  margin: 0;
+  color: #17243c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.priority-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: #d94e54;
+  background: #fff0f0;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+  color: #344158;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.form-field select,
+.form-field textarea,
+.part-dialog input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e9edf4;
+  border-radius: 8px;
+  color: #17243c;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.form-field select {
+  min-height: 44px;
+  padding: 10px 12px;
+}
+
+.form-field select:focus {
+  outline: none;
+  border-color: #315cc4;
+  box-shadow: 0 0 0 3px rgba(49, 92, 196, 0.1);
+}
+
+.form-field textarea {
+  min-height: 90px;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-field textarea:focus {
+  outline: none;
+  border-color: #315cc4;
+  box-shadow: 0 0 0 3px rgba(49, 92, 196, 0.1);
+}
+
+.parts-section {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.parts-section h2 {
+  margin: 0;
+  color: #344158;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.parts-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts-list li {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #edf0f6;
+  border-radius: 6px;
+  color: #344158;
+  font-size: 11px;
+  font-weight: 500;
+  background: #f8faff;
+}
+
+.part-quantity {
+  margin-left: auto;
+  color: #69758a;
+  flex-shrink: 0;
+}
+
+.remove-part {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  color: #d94e54;
+  background: #fff0f0;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.remove-part:hover {
+  opacity: 0.8;
+}
+
+.no-parts {
+  margin: 0;
+  color: #69758a;
+  font-size: 11px;
+  text-align: center;
+  padding: 12px;
+}
+
+.add-part-button {
+  min-height: 36px;
+  border: 1px dashed #dce3ee;
+  border-radius: 6px;
+  color: #344158;
+  background: #f8faff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.add-part-button span {
+  margin-right: 4px;
+  color: #244a9d;
+  font-weight: 700;
+}
+
+.add-part-button:hover {
+  border-color: #315cc4;
+  background: #edf4ff;
+}
+
+.save-button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(115deg, #315cc4, #7458cf);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(49, 92, 196, 0.18);
+  transition: all 0.2s;
+  margin-top: 12px;
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  height: 65px;
+  justify-content: space-around;
+  padding: 5px 0 max(5px, env(safe-area-inset-bottom));
+  border-top: 1px solid #edf0f6;
+  background: #fffffffa;
+}
+
+.bottom-nav button {
+  display: flex;
+  min-width: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 0;
+  color: #9ba4b3;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bottom-nav button span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.bottom-nav button small {
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #14233c66;
+}
+
+.part-dialog {
+  width: min(100%, 360px);
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 48px #14233c33;
+}
+
+.part-dialog h2 {
+  margin: 0 0 16px;
+  color: #17243c;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.part-dialog form,
+.part-dialog label {
+  display: grid;
+  gap: 12px;
+}
+
+.part-dialog form {
+  gap: 14px;
+}
+
+.part-dialog label {
+  color: #344158;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.part-dialog input {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e9edf4;
+  border-radius: 8px;
+  color: #17243c;
+  font: inherit;
+  font-size: 14px;
+}
+
+.part-dialog input:focus {
+  outline: none;
+  border-color: #315cc4;
+  box-shadow: 0 0 0 3px rgba(49, 92, 196, 0.1);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.dialog-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-button {
+  color: #344158;
+  background: #f0f3f8;
+}
+
+.confirm-button {
+  color: #fff;
+  background: linear-gradient(115deg, #315cc4, #7458cf);
+  box-shadow: 0 5px 14px rgba(49, 92, 196, 0.18);
+}
+
+.toast {
+  position: fixed;
+  z-index: 6;
+  bottom: 76px;
+  left: 50%;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #fff;
+  background: #24344f;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+/* ========== TABLET (640px - 1023px) ========== */
+@media (min-width: 640px) {
+  .status-update-header {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .status-update-header h1 {
+    font-size: 18px;
+  }
+
+  .status-update-content {
+    padding: 20px;
+  }
+
+  .status-form {
+    max-width: 700px;
+    gap: 16px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .call-number {
+    font-size: 12px;
+  }
+
+  .form-field {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .form-field select {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .form-field textarea {
+    min-height: 100px;
+    font-size: 13px;
+  }
+
+  .parts-section h2 {
+    font-size: 13px;
+  }
+
+  .parts-list li {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .add-part-button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .save-button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .bottom-nav {
+    height: 70px;
+    justify-content: center;
+    gap: 40px;
+  }
+
+  .bottom-nav button small {
+    font-size: 10px;
+  }
+}
+
+/* ========== DESKTOP (1024px - 1439px) ========== */
+@media (min-width: 1024px) {
+  .status-update-page {
+    padding-bottom: 0;
+  }
+
+  .status-update-header {
+    height: 70px;
+    padding: 0 24px;
+  }
+
+  .status-update-header h1 {
+    font-size: 20px;
+  }
+
+  .status-update-content {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .status-form {
+    max-width: 800px;
+  }
+
+  .bottom-nav {
+    height: 70px;
+  }
+}
+
+/* ========== LANDSCAPE MODE ========== */
+@media (orientation: landscape) and (max-height: 500px) {
+  .status-update-page {
+    padding-bottom: 50px;
+  }
+
+  .status-update-header {
+    height: 50px;
+  }
+}

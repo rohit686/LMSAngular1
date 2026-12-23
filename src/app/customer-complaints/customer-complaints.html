@@ -1,0 +1,201 @@
+<div class="complaints-page">
+  <header class="complaints-header">
+    <button
+      class="complaints-back"
+      type="button"
+      [attr.aria-label]="selectedComplaint() ? 'Back to complaints' : 'Back to dashboard'"
+      (click)="selectedComplaint() ? backToList() : dashboard.emit()"
+    >
+      ‹
+    </button>
+    <h1>
+      {{
+        selectedComplaint()
+          ? isTechnician() && selectedComplaint()?.call
+            ? 'Service Call Details'
+            : 'Complaint Details'
+          : isTechnician()
+            ? 'My Assigned Tasks'
+            : 'All Customer Complaints'
+      }}
+    </h1>
+    <span class="role-badge">{{ isTechnician() ? 'TECHNICIAN' : 'ADMIN' }}</span>
+  </header>
+
+  <main class="complaints-content">
+    @if (selectedComplaint(); as complaint) {
+      <section class="complaint-detail-card" aria-labelledby="complaint-number">
+        <div class="detail-heading">
+          <h2 id="complaint-number">{{ complaint.number }}</h2>
+          <span class="status-pill" [class]="statusClass(complaint.status)">
+            {{ complaint.status }}
+          </span>
+        </div>
+        <dl class="complaint-details">
+          <div>
+            <dt>Customer</dt>
+            <dd>{{ complaint.customer }}</dd>
+          </div>
+          <div>
+            <dt>Building</dt>
+            <dd>{{ complaint.building }}</dd>
+          </div>
+          <div>
+            <dt>Elevator</dt>
+            <dd>{{ complaint.elevator }}</dd>
+          </div>
+          <div>
+            <dt>Issue Type</dt>
+            <dd>{{ complaint.issueType }}</dd>
+          </div>
+          <div>
+            <dt>Priority</dt>
+            <dd class="priority-text" [class]="priorityClass(complaint.priority)">
+              {{ complaint.priority | uppercase }}
+            </dd>
+          </div>
+          <div>
+            <dt>Date &amp; Time</dt>
+            <dd>{{ dateLabel(complaint.date) }}</dd>
+          </div>
+          <div>
+            <dt>Assigned To</dt>
+            <dd>{{ complaint.assignedTo }}</dd>
+          </div>
+          <div class="description-row">
+            <dt>Description</dt>
+            <dd>{{ complaint.description }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="complaint-actions">
+        @if (complaint.phone) {
+          <a class="message-button" [href]="'sms:' + complaint.phone">Message Customer</a>
+        } @else {
+          <button
+            class="message-button"
+            type="button"
+            disabled
+            title="No customer phone number is available"
+          >
+            Message Customer
+          </button>
+        }
+        @if (isTechnician() && complaint.call) {
+          <button class="reassign-button" type="button" (click)="reassign(complaint)">
+            Update Service
+          </button>
+        } @else if (isTechnician()) {
+          <span class="assigned-task-note">Assigned to you</span>
+        } @else if (complaint.customerComplaint) {
+          <label class="technician-assignment">
+            <span>Technician</span>
+            <select
+              [value]="assignmentTechnicianId()"
+              (change)="selectTechnician($event)"
+              [disabled]="assignmentSaving()"
+            >
+              <option value="">Select a technician</option>
+              @for (technician of techniciansList(); track technician.id) {
+                <option [value]="technician.id">{{ technician.name }}</option>
+              }
+            </select>
+          </label>
+          <button
+            class="reassign-button"
+            type="button"
+            [disabled]="assignmentSaving() || !assignmentTechnicianId()"
+            (click)="assignTechnician(complaint)"
+          >
+            {{ assignmentSaving() ? 'Assigning…' : 'Assign Technician' }}
+          </button>
+        } @else {
+          <button
+            class="reassign-button"
+            type="button"
+            [disabled]="!complaint.call"
+            (click)="reassign(complaint)"
+          >
+            Reassign Task
+          </button>
+        }
+      </div>
+      @if (assignmentError()) {
+        <p class="complaints-error" role="alert">{{ assignmentError() }}</p>
+      }
+    } @else {
+      <p class="page-description">
+        {{
+          isTechnician()
+            ? 'Customer complaints and service calls assigned to you'
+            : 'All complaints raised by AMC customers'
+        }}
+      </p>
+
+      <div class="complaint-filters" role="group" aria-label="Filter complaints by status">
+        @for (filter of filters; track filter) {
+          <button
+            type="button"
+            [value]="filter"
+            [class.active]="selectedFilter() === filter"
+            [attr.aria-pressed]="selectedFilter() === filter"
+            (click)="filterBy($event)"
+          >
+            {{ filter }}
+          </button>
+        }
+      </div>
+
+      @if (error()) {
+        <p class="complaints-error" role="alert">{{ error() }}</p>
+      } @else if (loading()) {
+        <p class="empty-state" role="status">Loading complaints…</p>
+      } @else {
+        <section class="complaint-list" aria-label="Customer complaints">
+          @for (complaint of visibleComplaints(); track complaint.id) {
+            <button
+              class="complaint-card"
+              type="button"
+              [class]="priorityClass(complaint.priority)"
+              (click)="openComplaint(complaint)"
+            >
+              <span class="complaint-topline">
+                <strong>{{ complaint.number }}</strong>
+                <span class="priority-pill" [class]="priorityClass(complaint.priority)">
+                  {{ complaint.priority | uppercase }}
+                </span>
+              </span>
+              <span class="complaint-issue">{{ complaint.issueType }}</span>
+              <span class="complaint-description">{{ complaint.description }}</span>
+              <span class="complaint-meta">
+                <span class="status-pill" [class]="statusClass(complaint.status)">
+                  {{ complaint.status }}
+                </span>
+                <time>{{ dateLabel(complaint.date) }}</time>
+              </span>
+              <span class="complaint-facts">
+                <span>🏢 {{ complaint.building }}</span>
+                <span>🛗 {{ complaint.elevator }}</span>
+                <span>👷 {{ complaint.assignedTo }}</span>
+              </span>
+            </button>
+          } @empty {
+            <p class="empty-state">No complaints match this status.</p>
+          }
+        </section>
+      }
+
+      @if (!isTechnician()) {
+        <button
+          class="floating-add"
+          type="button"
+          aria-label="Create a complaint"
+          (click)="createRequested.emit()"
+        >
+          +
+        </button>
+      }
+    }
+  </main>
+</div>

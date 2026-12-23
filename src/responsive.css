@@ -1,0 +1,576 @@
+/* ============================================
+   RESPONSIVE DESIGN SYSTEM
+   Mobile-first approach with breakpoints:
+   - Mobile: 320px - 639px
+   - Tablet: 640px - 1023px
+   - Desktop: 1024px+
+   ============================================ */
+
+/* BREAKPOINT VARIABLES */
+:root {
+  /* Spacing scale */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+
+  /* Font sizes */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  /* Max widths */
+  --container-mobile: 100%;
+  --container-tablet: 100%;
+  --container-desktop: 1440px;
+  --container-lg: 1920px;
+}
+
+/* ========== MOBILE FIRST (320px - 639px) ========== */
+
+/* Container responsive widths */
+.container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--spacing-sm);
+}
+
+/* Grid systems */
+.grid-1,
+.grid-2,
+.grid-3,
+.grid-4 {
+  display: grid;
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
+.grid-1 {
+  grid-template-columns: 1fr;
+}
+
+/* Card layouts */
+.card-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Flex utilities */
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Button sizing */
+.btn {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-size: var(--text-base);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+}
+
+.btn-sm {
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--text-sm);
+  min-height: 36px;
+}
+
+.btn-lg {
+  padding: var(--spacing-md) var(--spacing-xl);
+  font-size: var(--text-lg);
+  min-height: 48px;
+}
+
+/* Input sizing */
+input,
+select,
+textarea {
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--text-base);
+  border-radius: var(--radius-lg);
+}
+
+textarea {
+  min-height: 120px;
+}
+
+/* Text utilities */
+.text-xs {
+  font-size: var(--text-xs);
+}
+
+.text-sm {
+  font-size: var(--text-sm);
+}
+
+.text-base {
+  font-size: var(--text-base);
+}
+
+.text-lg {
+  font-size: var(--text-lg);
+}
+
+.text-xl {
+  font-size: var(--text-xl);
+}
+
+/* Spacing utilities */
+.p-xs {
+  padding: var(--spacing-xs);
+}
+
+.p-sm {
+  padding: var(--spacing-sm);
+}
+
+.p-md {
+  padding: var(--spacing-md);
+}
+
+.p-lg {
+  padding: var(--spacing-lg);
+}
+
+.p-xl {
+  padding: var(--spacing-xl);
+}
+
+.m-xs {
+  margin: var(--spacing-xs);
+}
+
+.m-sm {
+  margin: var(--spacing-sm);
+}
+
+.m-md {
+  margin: var(--spacing-md);
+}
+
+.m-lg {
+  margin: var(--spacing-lg);
+}
+
+.m-xl {
+  margin: var(--spacing-xl);
+}
+
+.gap-sm {
+  gap: var(--spacing-sm);
+}
+
+.gap-md {
+  gap: var(--spacing-md);
+}
+
+.gap-lg {
+  gap: var(--spacing-lg);
+}
+
+.gap-xl {
+  gap: var(--spacing-xl);
+}
+
+/* Full-width on mobile */
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+/* Responsive display utilities */
+.hide-on-mobile {
+  display: none;
+}
+
+.show-on-mobile {
+  display: block;
+}
+
+/* Menu and navigation mobile */
+.nav-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+.nav-menu.open {
+  transform: translateX(0);
+}
+
+/* Main content area mobile */
+main {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Modal/Dialog mobile */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--spacing-lg);
+}
+
+.modal-content {
+  width: 100%;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* ========== TABLET (640px - 1023px) ========== */
+
+@media (min-width: 640px) {
+  :root {
+    --container-tablet: 640px;
+  }
+
+  .container {
+    max-width: var(--container-tablet);
+    padding: 0 var(--spacing-md);
+  }
+
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hide-on-tablet {
+    display: none;
+  }
+
+  .show-on-tablet {
+    display: block;
+  }
+
+  /* Tablet navigation */
+  .nav-menu {
+    position: relative;
+    transform: none;
+    width: auto;
+    height: auto;
+    min-width: 200px;
+  }
+
+  .nav-backdrop {
+    display: none;
+  }
+
+  /* Modal on tablet */
+  .modal {
+    align-items: center;
+    padding: var(--spacing-xl);
+  }
+
+  .modal-content {
+    width: 90%;
+    max-width: 500px;
+    border-radius: var(--radius-2xl);
+  }
+}
+
+/* ========== DESKTOP (1024px+) ========== */
+
+@media (min-width: 1024px) {
+  :root {
+    --container-desktop: 1200px;
+  }
+
+  .app-shell {
+    width: 100% !important;
+    max-width: var(--container-desktop) !important;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    padding-bottom: 0;
+  }
+
+  .topbar {
+    grid-column: 2;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  main {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .menu-panel {
+    position: static;
+    transform: none !important;
+    width: 280px;
+    height: 100vh;
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .menu-backdrop {
+    display: none;
+  }
+
+  .global-bottom-nav {
+    display: none;
+  }
+
+  .container {
+    max-width: var(--container-desktop);
+    padding: 0 var(--spacing-lg);
+  }
+
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hide-on-desktop {
+    display: none;
+  }
+
+  .show-on-desktop {
+    display: block;
+  }
+
+  /* Desktop navigation - sidebar visible */
+  .menu-panel {
+    position: static;
+    width: 280px;
+    transform: none;
+  }
+
+  /* Modal on desktop */
+  .modal {
+    justify-content: center;
+    padding: var(--spacing-2xl);
+  }
+
+  .modal-content {
+    width: 90%;
+    max-width: 800px;
+    border-radius: var(--radius-2xl);
+    max-height: 85vh;
+  }
+
+  /* Side-by-side layouts */
+  .layout-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: var(--spacing-xl);
+  }
+
+  /* Cards in grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+  }
+
+  /* Responsive table display on desktop */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--spacing-md) var(--spacing-lg);
+    text-align: left;
+    border-bottom: 1px solid var(--app-outline);
+  }
+}
+
+/* ========== LARGE DESKTOP (1440px+) ========== */
+
+@media (min-width: 1440px) {
+  .container {
+    max-width: var(--container-lg);
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  }
+
+  .layout-sidebar {
+    grid-template-columns: 1fr 400px;
+  }
+}
+
+/* ========== ULTRA-WIDE (1920px+) ========== */
+
+@media (min-width: 1920px) {
+  .app-shell {
+    max-width: 1920px;
+  }
+
+  .menu-panel {
+    width: 320px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  }
+}
+
+/* ========== ORIENTATION: LANDSCAPE ========== */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar {
+    height: 50px;
+  }
+
+  .global-bottom-nav {
+    height: 50px;
+  }
+
+  .app-shell {
+    padding-bottom: 50px;
+  }
+
+  .btn,
+  input,
+  select,
+  textarea {
+    min-height: 36px;
+  }
+}
+
+/* ========== TOUCH DEVICE OPTIMIZATIONS ========== */
+
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  /* Better spacing for touch */
+  .flex-row,
+  .flex-col,
+  .grid-1,
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    gap: var(--spacing-lg);
+  }
+
+  /* Slower animations for smooth feel */
+  * {
+    --transition-duration: 0.3s;
+  }
+}
+
+/* ========== HIGH RESOLUTION DISPLAYS ========== */
+
+@media (min-resolution: 2dppx) {
+  /* Adjust for retina displays */
+  button,
+  input,
+  select,
+  textarea {
+    border-width: 1px;
+  }
+}
+
+/* ========== DARK MODE SUPPORT (future) ========== */
+
+@media (prefers-color-scheme: dark) {
+  /* Placeholder for dark mode implementation */
+}
+
+/* ========== ACCESSIBILITY: REDUCED MOTION ========== */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========== PRINT MEDIA ========== */
+
+@media print {
+  .topbar,
+  .menu-panel,
+  .global-bottom-nav,
+  .menu-backdrop,
+  button:not(.no-print) {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .app-shell {
+    box-shadow: none;
+    padding: 0;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .metric-card,
+  .card {
+    page-break-inside: avoid;
+  }
+}

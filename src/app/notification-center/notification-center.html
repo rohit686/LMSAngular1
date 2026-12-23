@@ -1,0 +1,141 @@
+<div class="notification-center">
+  <button
+    class="icon-button notification-button"
+    type="button"
+    [attr.aria-label]="
+      'Notifications' + (entries().length ? ', ' + entries().length + ' updates' : '')
+    "
+    [attr.aria-expanded]="open()"
+    aria-controls="notification-panel"
+    (click)="toggle()"
+  >
+    <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+    </svg>
+    @if (entries().length) {
+      <span class="notification-count">{{ entries().length > 99 ? '99+' : entries().length }}</span>
+    }
+  </button>
+  @if (open()) {
+    <section
+      id="notification-panel"
+      class="notification-panel"
+      aria-label="Notifications"
+      aria-live="polite"
+    >
+      <header class="notification-heading">
+        <h2>Notifications</h2>
+        <button type="button" class="notification-refresh" (click)="refresh()">Refresh</button>
+      </header>
+      @if (loading()) {
+        <p class="notification-state" role="status">Loading updates…</p>
+      } @else if (error()) {
+        <p class="notification-state notification-error" role="alert">{{ error() }}</p>
+      } @else {
+        <div class="notification-list">
+          @for (entry of entries(); track entry.id) {
+            <button
+              class="notification-entry"
+              type="button"
+              [attr.aria-label]="'View details: ' + actionLabel(entry)"
+              (click)="showDetails(entry)"
+            >
+              <div class="notification-entry-heading">
+                <strong>{{ actionLabel(entry) }}</strong>
+                <time [attr.datetime]="entry.occurredAt">{{
+                  entry.occurredAt | date: 'short'
+                }}</time>
+              </div>
+              <p class="notification-actor">
+                {{ entry.userFullName || entry.userEmail }}
+                @if (entry.userRole) {
+                  <span>· {{ entry.userRole }}</span>
+                }
+              </p>
+              @if (details(entry); as detail) {
+                <p class="notification-resource">{{ detail }}</p>
+              }
+              <p class="notification-status" [class.notification-failed]="entry.statusCode >= 400">
+                {{ statusLabel(entry) }}
+              </p>
+            </button>
+          } @empty {
+            <p class="notification-state">No updates have been recorded yet.</p>
+          }
+        </div>
+      }
+    </section>
+  }
+  @if (selectedEntry(); as entry) {
+    <button
+      class="notification-detail-backdrop"
+      type="button"
+      aria-label="Close update details"
+      (click)="closeDetails()"
+    ></button>
+    <section
+      class="notification-detail-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notification-detail-title"
+    >
+      <header class="notification-detail-heading">
+        <div>
+          <p>UPDATE DETAILS</p>
+          <h2 id="notification-detail-title">{{ actionLabel(entry) }}</h2>
+        </div>
+        <button
+          type="button"
+          class="notification-detail-close"
+          aria-label="Close update details"
+          (click)="closeDetails()"
+        >
+          ×
+        </button>
+      </header>
+      <dl class="notification-detail-list">
+        <div>
+          <dt>Updated by</dt>
+          <dd>
+            {{ entry.userFullName || entry.userEmail }}
+            @if (entry.userRole) {
+              <span>· {{ entry.userRole }}</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Project</dt>
+          <dd>{{ entry.projectName || 'Not provided' }}</dd>
+        </div>
+        <div>
+          <dt>Elevator</dt>
+          <dd>{{ entry.elevatorName || 'Not provided' }}</dd>
+        </div>
+        <div>
+          <dt>Location</dt>
+          <dd>{{ entry.location || 'Not provided' }}</dd>
+        </div>
+        <div>
+          <dt>Status / transition</dt>
+          <dd>{{ statusLabel(entry) }}</dd>
+        </div>
+        <div>
+          <dt>Current status</dt>
+          <dd>{{ entry.currentStatus || 'Not provided' }}</dd>
+        </div>
+        <div>
+          <dt>Details</dt>
+          <dd>{{ entry.details || entry.entityName || 'Not provided' }}</dd>
+        </div>
+        <div>
+          <dt>Updated at</dt>
+          <dd>
+            <time [attr.datetime]="entry.occurredAt">
+              {{ entry.occurredAt | date: 'medium' }}
+            </time>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  }
+</div>
