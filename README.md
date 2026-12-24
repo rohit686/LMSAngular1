@@ -40,6 +40,22 @@ npm run build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Docker
+
+Build the production image from the project root:
+
+```bash
+docker build -t lift-management-system .
+```
+
+Run it on `http://localhost:4200/`:
+
+```bash
+docker run --rm -p 4200:80 --add-host=host.docker.internal:host-gateway lift-management-system
+```
+
+The container serves the Angular production build with Nginx and proxies `/api` requests to `http://host.docker.internal:8080`, where the backend must be running. To use a different backend address, set `API_UPSTREAM`, for example `-e API_UPSTREAM=http://backend:8080`, and make sure that address is reachable from the container.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
